@@ -5,7 +5,7 @@ function Row({ hidden }) {
   return (
     <ul className="flex shrink-0 items-center gap-3 pr-3" aria-hidden={hidden || undefined}>
       {TECH_STACK.map((t) => (
-        <li key={t.name} className="flex items-center gap-2.5 rounded-xl border border-zinc-800 bg-zinc-900/60 px-4 py-2.5">
+        <li key={t.name} data-wobble className="flex cursor-default items-center gap-2.5 rounded-xl border border-zinc-800 bg-zinc-900/60 px-4 py-2.5 transition-colors hover:border-zinc-600 hover:bg-zinc-900">
           <BrandIcon name={t.name} size={20} />
           <span className="whitespace-nowrap text-sm text-zinc-300">{t.name}</span>
         </li>

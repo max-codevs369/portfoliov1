@@ -160,6 +160,7 @@ export const PROJECTS = [
     visibility: "Publik",
     site: "https://chat.mibersduoanam.my.id",
     repo: "https://github.com/max-codevs369/genzchat",
+    note: "paling seru dibikin!",
     accent: "#3390ec",
   },
   {
@@ -186,9 +187,10 @@ export const PROJECTS = [
     stack: ["Laravel", "React", "TypeScript", "Inertia.js", "MySQL", "Midtrans"],
     role: "Full stack, dikerjakan sendiri",
     hosting: "alwaysdata, PHP dan MariaDB",
-    visibility: "Publik",
+    visibility: "Privat",
     site: "https://resumate.alwaysdata.net",
-    repo: "https://github.com/max-codevs369/resumate",
+    repo: null,
+    note: "ada AI-nya juga lho",
     accent: "#14b8a6",
   },
   {

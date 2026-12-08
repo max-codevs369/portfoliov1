@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { clamp } from "../utils/helpers";
+import { HandArrow } from "./Note";
 
 export function BarcodeIDCard() {
   const [drag, setDrag] = useState({ x: 0, y: 0, active: false });
@@ -128,8 +129,14 @@ export function BarcodeIDCard() {
         </div>
       </div>
 
-      <p className="mt-4 text-center font-mono text-[11px] text-zinc-400" aria-hidden="true">
-        tarik kartunya
+      <div className="pointer-events-none absolute -left-24 top-24 hidden flex-col items-end text-amber-200 lg:flex" aria-hidden="true">
+        <span className="font-hand text-2xl leading-none" style={{ rotate: "-8deg" }}>
+          ini saya!
+        </span>
+        <HandArrow dir="right" hero className="mt-1 h-10 w-12" />
+      </div>
+      <p className="mt-4 text-center font-hand text-xl text-zinc-400" style={{ rotate: "-2deg" }} aria-hidden="true">
+        coba tarik kartunya
       </p>
     </div>
   );

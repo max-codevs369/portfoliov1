@@ -1,4 +1,5 @@
 import { animate, createAnimatable, createScope, onScroll, scrambleText, splitText, stagger, utils } from "animejs";
+import { interactions } from "./interact";
 
 const $ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const queue = [];
@@ -83,6 +84,16 @@ function reveals() {
     });
   });
 
+  each("[data-draw]", (el) => {
+    animate(el.querySelectorAll(".hand-path"), {
+      strokeDashoffset: [1, 0],
+      duration: 900,
+      delay: 250,
+      ease: "inOutSine",
+      autoplay: onScroll({ target: el, enter: "bottom-=40 top", repeat: false }),
+    });
+  });
+
   each("[data-scramble]", (el) => {
     animate(el, {
       innerHTML: scrambleText({ chars: "01<>/{}#$_" }),
@@ -156,29 +167,7 @@ function projects(cleanups) {
     });
   });
 
-  if (!matchMedia("(pointer: fine)").matches) return;
-  each("[data-tilt]", (card) => {
-    const tilt = createAnimatable(card, { rotateX: 500, rotateY: 500, ease: "out(3)" });
-    const move = (e) => {
-      const r = card.getBoundingClientRect();
-      const nx = (e.clientX - r.left) / r.width;
-      const ny = (e.clientY - r.top) / r.height;
-      tilt.rotateY((nx - 0.5) * 10);
-      tilt.rotateX((0.5 - ny) * 8);
-      card.style.setProperty("--mx", `${nx * 100}%`);
-      card.style.setProperty("--my", `${ny * 100}%`);
-    };
-    const leave = () => {
-      tilt.rotateX(0);
-      tilt.rotateY(0);
-    };
-    card.addEventListener("pointermove", move);
-    card.addEventListener("pointerleave", leave);
-    cleanups.push(() => {
-      card.removeEventListener("pointermove", move);
-      card.removeEventListener("pointerleave", leave);
-    });
-  });
+  interactions(cleanups).forEach((job) => queue.push(job));
 }
 
 const nextTask = () =>

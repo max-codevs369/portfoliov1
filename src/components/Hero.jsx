@@ -66,6 +66,7 @@ export function Hero({ onNavigate }) {
             <button
               type="button"
               onClick={() => onNavigate("projects")}
+              data-magnetic="0.3"
               className="group inline-flex items-center gap-2 rounded-lg bg-sky-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-sky-300"
             >
               Lihat proyek
@@ -74,6 +75,7 @@ export function Hero({ onNavigate }) {
             <button
               type="button"
               onClick={() => onNavigate("contact")}
+              data-magnetic="0.3"
               className="rounded-lg border border-zinc-700 px-5 py-3 text-sm font-semibold text-zinc-100 transition hover:border-zinc-400"
             >
               Hubungi saya
@@ -81,6 +83,7 @@ export function Hero({ onNavigate }) {
             <button
               type="button"
               onClick={downloadCV}
+              data-magnetic="0.3"
               className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-5 py-3 text-sm font-semibold text-zinc-100 transition hover:border-amber-300 hover:text-amber-200"
             >
               <Download size={16} /> Unduh CV
