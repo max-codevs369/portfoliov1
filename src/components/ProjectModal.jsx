@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { X, ArrowUpRight, Github, Lock } from "lucide-react";
 import { ProjectShot } from "./ProjectCard";
 
@@ -6,6 +6,21 @@ export function ProjectModal({ project, onClose }) {
   const panel = useRef(null);
   const backdrop = useRef(null);
   const closeBtn = useRef(null);
+  const [closing, setClosing] = useState(false);
+  const timer = useRef(0);
+
+  const requestClose = useCallback(() => {
+    if (timer.current) return;
+    setClosing(true);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    timer.current = setTimeout(() => {
+      timer.current = 0;
+      setClosing(false);
+      onClose();
+    }, reduce ? 200 : 270);
+  }, [onClose]);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   useEffect(() => {
     if (!project) return;
@@ -13,12 +28,9 @@ export function ProjectModal({ project, onClose }) {
     const root = document.documentElement;
     root.classList.add("locked");
     closeBtn.current?.focus({ preventScroll: true });
-    const p = panel.current;
-    const b = backdrop.current;
-    import("../lib/motion").then(({ animateModal }) => animateModal(p, b));
 
     const onKey = (e) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") requestClose();
       if (e.key !== "Tab" || !panel.current) return;
       const items = panel.current.querySelectorAll("a[href], button:not([disabled])");
       if (!items.length) return;
@@ -38,28 +50,28 @@ export function ProjectModal({ project, onClose }) {
       root.classList.remove("locked");
       opener?.focus?.({ preventScroll: true });
     };
-  }, [project, onClose]);
+  }, [project, requestClose]);
 
   if (!project) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6">
-      <div ref={backdrop} className="absolute inset-0 bg-ink/85 backdrop-blur-sm" onClick={onClose} />
+    <div className={`fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6 ${closing ? "is-closing" : ""}`}>
+      <div ref={backdrop} className="modal-backdrop absolute inset-0 bg-ink/85" onClick={requestClose} />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-title"
-        className="relative max-h-[94svh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-t-[28px] border border-line bg-coal shadow-2xl sm:rounded-[28px]"
+        className="modal-panel relative max-h-[94svh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-t-[28px] border border-line bg-coal shadow-2xl sm:rounded-[28px]"
         style={{ "--accent": project.accent }}
       >
         <div className="relative aspect-[16/9] overflow-hidden">
-          <ProjectShot project={project} sizes="(min-width: 768px) 768px, 100vw" eager />
+          <ProjectShot project={project} sizes="(min-width: 1024px) 640px, 94vw" eager className="modal-shot" />
           <div className="absolute inset-0 bg-gradient-to-t from-coal via-coal/40 to-transparent" />
           <button
             ref={closeBtn}
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-paper text-ink transition-transform hover:rotate-90"
             aria-label="Tutup detail proyek"
           >
@@ -68,7 +80,7 @@ export function ProjectModal({ project, onClose }) {
         </div>
 
         <div className="-mt-16 space-y-9 px-6 pb-8 sm:px-10 sm:pb-10">
-          <div data-modal-item className="relative">
+          <div data-modal-item style={{ "--i": 0 }} className="relative">
             <p className="text-sm font-semibold" style={{ color: project.accent }}>
               {project.tagline}
             </p>
@@ -77,13 +89,13 @@ export function ProjectModal({ project, onClose }) {
             </h2>
           </div>
 
-          <div data-modal-item className="space-y-4 text-lg leading-relaxed text-paper/90">
+          <div data-modal-item style={{ "--i": 1 }} className="space-y-4 text-lg leading-relaxed text-paper/90">
             {project.overview.map((p) => (
               <p key={p.slice(0, 24)}>{p}</p>
             ))}
           </div>
 
-          <div data-modal-item>
+          <div data-modal-item style={{ "--i": 2 }}>
             <h3 className="mb-4 text-sm font-bold text-muted">Yang bisa dilakukan</h3>
             <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
               {project.features.map((f) => (
@@ -95,7 +107,7 @@ export function ProjectModal({ project, onClose }) {
             </ul>
           </div>
 
-          <div data-modal-item>
+          <div data-modal-item style={{ "--i": 3 }}>
             <h3 className="mb-4 text-sm font-bold text-muted">Dibangun dengan</h3>
             <ul className="flex flex-wrap gap-2">
               {project.stack.map((t) => (
@@ -106,7 +118,7 @@ export function ProjectModal({ project, onClose }) {
             </ul>
           </div>
 
-          <div data-modal-item className="flex flex-wrap items-center gap-3 border-t border-line pt-7">
+          <div data-modal-item style={{ "--i": 4 }} className="flex flex-wrap items-center gap-3 border-t border-line pt-7">
             <a
               href={project.site}
               target="_blank"

@@ -12,7 +12,7 @@ function Badge() {
       </defs>
       <circle cx="60" cy="60" r="58" fill="#dcf763" />
       <text fontSize="11.5" fontWeight="700" letterSpacing="2.6" fill="#0c0b0a">
-        <textPath href="#badge-circle">TERBUKA UNTUK MAGANG • FREELANCE •</textPath>
+        <textPath href="#badge-circle">GULIR KE BAWAH • ADA PROYEKNYA •</textPath>
       </text>
       <path d="M60 44 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4z" fill="#0c0b0a" />
     </svg>
@@ -47,15 +47,11 @@ export function Hero({ onNavigate }) {
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <div className="hero-fade max-w-3xl">
-          <p className="hero-pop inline-flex items-center gap-2 rounded-full border border-line bg-coal px-3.5 py-1.5 text-xs font-medium text-paper" style={{ "--i": 0 }}>
-            <span className="relative flex h-2 w-2">
-              <span className="pulse-ring absolute inset-0 rounded-full bg-lime" />
-              <span className="relative h-2 w-2 rounded-full bg-lime" />
-            </span>
-            Terbuka untuk magang & proyek freelance
+          <p className="hero-pop font-hand text-2xl leading-none text-lime sm:text-3xl" style={{ rotate: "-3deg", "--i": 0 }}>
+            halo, saya
           </p>
 
-          <h1 className="mt-6 text-[clamp(4.4rem,17vw,12.5rem)] font-black leading-[0.8] tracking-[-0.065em]">
+          <h1 className="mt-2 text-[clamp(4.4rem,17vw,12.5rem)] font-black leading-[0.8] tracking-[-0.065em]">
             <span className="block overflow-hidden pb-[0.06em]">
               <span data-drift="-90" className="block">
                 <span className="hero-line block" style={{ "--i": 0 }}>Gani</span>
@@ -71,7 +67,7 @@ export function Hero({ onNavigate }) {
           </h1>
 
           <p className="mt-8 max-w-md text-lg leading-relaxed text-muted sm:text-xl">
-            <span className="font-semibold text-paper">Full stack developer.</span> Saya bikin aplikasi web dari database sampai tampilan, dan memastikan semuanya benar-benar bisa dipakai orang.
+            <span className="font-semibold text-paper">Full stack developer.</span> Biasanya saya ngerjain backend pakai Laravel atau Go, terus nyambungin ke tampilan React. Hasilnya bisa langsung kamu coba di bawah.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">

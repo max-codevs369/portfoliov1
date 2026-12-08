@@ -8,7 +8,7 @@ function Placeholder({ onLoad }) {
   return (
     <div className="flex h-[30rem] flex-col items-center justify-center gap-4 rounded-[26px] border border-line bg-coal p-6 text-center">
       <MessageCircle size={28} className="text-flame" aria-hidden="true" />
-      <p className="max-w-xs text-sm text-muted">Obrolannya dimuat saat kamu sampai di sini, biar halamannya tetap ringan.</p>
+      <p className="max-w-xs text-sm text-muted">Chatnya baru dimuat pas kamu sampai sini, biar halamannya nggak berat.</p>
       <button
         type="button"
         onClick={onLoad}
@@ -56,7 +56,7 @@ export function ChatSection() {
     >
       <div className="mx-auto max-w-3xl">
         <SectionHeading label="Ruang ngobrol" title="Tinggalin jejak di sini.">
-          Chat terbuka untuk semua pengunjung. Pesannya tersimpan, jadi orang berikutnya bisa ikut membaca.
+          Siapa pun yang mampir boleh nulis di sini. Pesannya nggak hilang, jadi yang datang belakangan bisa ikut baca.
         </SectionHeading>
         <div data-reveal>
           {load ? (

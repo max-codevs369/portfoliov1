@@ -59,6 +59,47 @@ function mouseParallax(cleanups) {
   });
 }
 
+function marqueeSpeed(cleanups) {
+  const bands = $("[data-band]").map((band) => ({
+    band,
+    anim: band.querySelector(".marquee-track")?.getAnimations()[0],
+  })).filter((b) => b.anim);
+  if (!bands.length) return;
+  let lastY = scrollY;
+  let lastT = performance.now();
+  let boost = 0;
+  let dir = 1;
+  let rate = 1;
+  let raf = 0;
+  const tick = () => {
+    boost *= 0.92;
+    const target = dir * (1 + boost);
+    rate += (target - rate) * 0.12;
+    const skew = Math.max(-9, Math.min(9, boost * dir * 1.6));
+    bands.forEach(({ band, anim }) => {
+      anim.playbackRate = rate;
+      band.style.transform = Math.abs(skew) > 0.05 ? `skewX(${(-skew).toFixed(2)}deg)` : "";
+    });
+    if (boost > 0.02 || Math.abs(rate - dir) > 0.02) raf = requestAnimationFrame(tick);
+    else raf = 0;
+  };
+  const onScroll = () => {
+    const now = performance.now();
+    const dy = scrollY - lastY;
+    const dt = Math.max(16, now - lastT);
+    lastY = scrollY;
+    lastT = now;
+    if (dy) dir = dy > 0 ? 1 : -1;
+    boost = Math.min(6, Math.max(boost, (Math.abs(dy) / dt) * 2.2));
+    if (!raf) raf = requestAnimationFrame(tick);
+  };
+  addEventListener("scroll", onScroll, { passive: true });
+  cleanups.push(() => {
+    removeEventListener("scroll", onScroll);
+    cancelAnimationFrame(raf);
+  });
+}
+
 function progressBar() {
   const bar = document.querySelector(".scroll-progress");
   if (!bar) return;
@@ -206,7 +247,7 @@ export function initMotion() {
   const cleanups = [];
   const scopes = [];
   let stopped = false;
-  const steps = [heroParallax, mouseParallax, progressBar, reveals, words, sideScroll, timeline, skills, projects];
+  const steps = [heroParallax, mouseParallax, marqueeSpeed, progressBar, reveals, words, sideScroll, timeline, skills, projects];
 
   queue.length = 0;
   steps.forEach((step) => queue.push(() => step(cleanups)));
@@ -230,17 +271,4 @@ export function initMotion() {
     cleanups.forEach((fn) => fn());
     scopes.forEach((scope) => scope.revert());
   };
-}
-
-export function animateModal(panel, backdrop) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  animate(backdrop, { opacity: [0, 1], duration: 300, ease: "outQuad" });
-  animate(panel, { opacity: [0, 1], y: [60, 0], scale: [0.94, 1], duration: 700, ease: "outExpo" });
-  animate(panel.querySelectorAll("[data-modal-item]"), {
-    opacity: [0, 1],
-    y: [24, 0],
-    delay: stagger(45, { start: 120 }),
-    duration: 700,
-    ease: "outExpo",
-  });
 }

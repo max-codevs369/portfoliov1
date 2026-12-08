@@ -9,7 +9,7 @@ export function Projects({ onOpen }) {
       <div className="mx-auto max-w-7xl">
         <div className="relative">
           <SectionHeading label="Proyek" title="Enam aplikasi yang sudah online.">
-            Semuanya saya kerjakan sendiri dari nol sampai rilis. Klik salah satu untuk lihat fitur dan teknologinya.
+            Semuanya bisa dibuka dan dicoba sekarang juga. Klik kartunya buat lihat fiturnya apa aja.
           </SectionHeading>
           <div className="pointer-events-none absolute bottom-0 right-2 hidden items-end gap-1 text-lime lg:flex" aria-hidden="true">
             <Note rotate={-6}>scroll pelan-pelan, kartunya numpuk</Note>

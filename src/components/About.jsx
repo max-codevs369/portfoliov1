@@ -4,8 +4,8 @@ import { Note } from "./Note";
 
 const FACTS = [
   { k: "Sekarang", v: "Kuliah D3 Manajemen Informatika di Politeknik Negeri Padang" },
-  { k: "Sehari-hari", v: "Laravel, React, Go, dan sekarang juga Express.js" },
-  { k: "Terbuka untuk", v: "Magang, proyek freelance, atau sekadar diskusi" },
+  { k: "Sering pakai", v: "Laravel, React, Go, dan belakangan Express.js" },
+  { k: "Bisa diajak", v: "Magang, proyek freelance, atau ngobrol soal ngoding" },
 ];
 
 export function About() {
@@ -16,15 +16,15 @@ export function About() {
       className="cv scroll-mt-16 px-5 py-28 sm:px-8 sm:py-36"
     >
       <div className="mx-auto max-w-7xl">
-        <SectionHeading label="Tentang saya" title="Senang bikin hal yang dipakai orang." />
+        <SectionHeading label="Tentang saya" title="Sedikit tentang saya." />
 
         <div className="grid gap-16 lg:grid-cols-[1.15fr_1fr]">
           <div>
             <p data-words className="text-2xl font-medium leading-snug tracking-[-0.02em] text-paper sm:text-3xl">
-              Saya biasa memegang proyek dari awal sampai akhir: merancang database, membangun API, menyusun tampilan yang nyaman, lalu memasangnya sampai bisa diakses siapa saja.
+              Saya suka ngerjain aplikasi dari belakang sampai depan. Bikin database, nulis API, nyusun tampilannya, terus saya pasang sendiri di server biar bisa langsung dipakai.
             </p>
             <p data-reveal className="mt-7 max-w-xl text-lg leading-relaxed text-muted">
-              Kode yang rapi dan aplikasi yang cepat itu standar buat saya. Di luar ngoding, saya suka mencoba tools baru dan membaca dokumentasi sampai tuntas.
+              Mulai belajar ngoding waktu SMK jurusan RPL, sempat magang jadi backend developer, dan sekarang lanjut kuliah sambil tetap ngerjain proyek sendiri.
             </p>
 
             <dl data-stagger="90" className="mt-12 divide-y divide-line border-y border-line">

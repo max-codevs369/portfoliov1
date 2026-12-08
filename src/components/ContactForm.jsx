@@ -59,7 +59,7 @@ export function ContactForm() {
           <Check size={28} aria-hidden="true" />
         </span>
         <p className="mt-5 text-2xl font-black tracking-tight">Pesanmu sudah sampai!</p>
-        <p className="mt-2 max-w-xs leading-relaxed text-ink/70">Makasih sudah menyapa. Saya balas secepatnya, biasanya dalam sehari.</p>
+        <p className="mt-2 max-w-xs leading-relaxed text-ink/70">Makasih ya. Nanti saya balas lewat email yang kamu tulis tadi.</p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
@@ -92,7 +92,7 @@ export function ContactForm() {
           maxLength={3000}
           value={form.message}
           onChange={set("message")}
-          placeholder="Ceritain proyek atau idemu..."
+          placeholder="Ceritain aja, santai..."
           rows={5}
           className={`${field} resize-none`}
         />
@@ -125,7 +125,7 @@ export function ContactForm() {
       </div>
 
       <p className={`text-sm ${status === "error" ? "font-semibold text-[#b3261e]" : "text-ink/65"}`} role={status === "error" ? "alert" : undefined}>
-        {status === "error" ? `${error} Coba lagi sebentar, atau lewat WhatsApp dulu ya.` : "Pesannya langsung masuk ke email saya."}
+        {status === "error" ? `${error} Coba lagi sebentar, atau lewat WhatsApp dulu ya.` : "Pesannya langsung masuk ke email saya, kok."}
       </p>
     </form>
   );

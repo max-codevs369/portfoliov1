@@ -72,10 +72,10 @@ export function Skills() {
       <div className="mx-auto max-w-7xl">
         <div className="relative">
           <SectionHeading label="Keahlian" title="Yang biasa saya pakai.">
-            Dikelompokkan per bagian, dari tampilan sampai server.
+            Persentasenya penilaian saya sendiri, bukan hasil tes. Masih nambah terus.
           </SectionHeading>
           <div className="pointer-events-none absolute -bottom-2 right-4 hidden items-end gap-1 text-lime md:flex" aria-hidden="true">
-            <Note className="text-lime" rotate={4}>angkanya jujur, masih terus belajar</Note>
+            <Note className="text-lime" rotate={4}>jujur kok, nggak dilebih-lebihkan</Note>
             <HandArrow dir="down" className="h-11 w-11" />
           </div>
         </div>

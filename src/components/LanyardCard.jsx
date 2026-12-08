@@ -218,7 +218,7 @@ export function LanyardCard({ className = "" }) {
               <div className="mt-3 flex items-end justify-between gap-2 px-1">
                 <div>
                   <p className="text-[1.35rem] font-extrabold leading-none tracking-tight">Gani Gustio</p>
-                  <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/70">Full Stack Developer</p>
+                  <p className="mt-1.5 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/70 lg:text-[11px] lg:tracking-[0.18em]">Full Stack Developer</p>
                 </div>
                 <span className="mb-0.5 h-3.5 w-3.5 shrink-0 rounded-full bg-flame" />
               </div>

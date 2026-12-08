@@ -48,7 +48,7 @@ export const SKILL_GROUPS = [
   {
     id: "frontend",
     title: "Frontend",
-    note: "Tampilan yang enak dipakai, di HP maupun laptop.",
+    note: "Tampilan yang enak dipakai, di HP atau laptop.",
     color: "#ff5b35",
     skills: [
       { name: "React.js", percent: 85 },
@@ -76,7 +76,7 @@ export const SKILL_GROUPS = [
   {
     id: "database",
     title: "Database",
-    note: "Skema yang rapi dan query yang tetap cepat walau datanya banyak.",
+    note: "Bikin tabel, relasi, dan query yang nggak lemot.",
     color: "#7dd3c0",
     skills: [
       { name: "MySQL", percent: 95 },
@@ -87,7 +87,7 @@ export const SKILL_GROUPS = [
   {
     id: "languages",
     title: "Bahasa Lain",
-    note: "Yang saya pelajari sejak SMK, dasar dari semuanya.",
+    note: "Dipelajari waktu SMK. Dari sini semuanya mulai.",
     color: "#c4b5fd",
     skills: [
       { name: "C", percent: 90 },
@@ -113,7 +113,7 @@ export const JOURNEY = [
     period: "2023 — 2026",
     title: "SMK Negeri 1 Lintau Buo",
     place: "Rekayasa Perangkat Lunak",
-    desc: "Tempat saya belajar dasar-dasar ngoding: logika, algoritma, struktur data, dan database.",
+    desc: "Di sini pertama kali belajar ngoding: logika, algoritma, struktur data, dan database.",
     kind: "edu",
   },
   {
@@ -127,7 +127,7 @@ export const JOURNEY = [
     period: "2026 — Sekarang",
     title: "Politeknik Negeri Padang",
     place: "D3 Manajemen Informatika",
-    desc: "Sekarang kuliah sambil tetap mengerjakan proyek sendiri, mendalami sistem informasi dan pengembangan perangkat lunak.",
+    desc: "Sekarang kuliah, sambil tetap ngerjain proyek sendiri di luar jam kuliah.",
     kind: "edu",
   },
 ];
@@ -139,7 +139,7 @@ export const CERTIFICATES = [
     issuer: "Appskep Indonesia",
     date: "18 April 2026",
     image: "appskep",
-    desc: "Diberikan setelah magang sebagai pengakuan atas kemampuan saya membangun aplikasi desktop dan web dengan C# dan PHP/Laravel, berdasarkan proyek yang saya publikasikan di GitHub.",
+    desc: "Saya dapat ini setelah selesai magang di Appskep. Penilaiannya dari aplikasi desktop dan web yang saya bikin pakai C# dan PHP/Laravel, dan kodenya ada di GitHub saya.",
     score: "91,3",
     scoreLabel: "nilai rata-rata PKL",
     tags: ["C#", "PHP", "Laravel", "Aplikasi Desktop", "Aplikasi Web"],

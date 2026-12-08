@@ -21,7 +21,7 @@ export function Contact() {
       <div className="mx-auto grid max-w-7xl gap-14 [&>*]:min-w-0 lg:grid-cols-[1fr_1.1fr]">
         <div>
           <SectionHeading label="Kontak" title="Ada proyek? Ayo ngobrol.">
-            Tawaran magang, ide aplikasi, atau sekadar mau tanya-tanya soal ngoding. Semua pesan saya baca sendiri.
+            Mau nawarin magang, punya ide aplikasi, atau cuma mau nanya soal ngoding, kirim aja. Saya baca dan balas sendiri.
           </SectionHeading>
           <ul data-stagger="80" className="-mt-4 divide-y divide-line border-y border-line">
             {LINKS.map(({ href, label, value, Icon }) => (

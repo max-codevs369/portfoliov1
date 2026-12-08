@@ -22,7 +22,7 @@ function Lightbox({ cert, onClose }) {
 
   return (
     <div role="dialog" aria-modal="true" aria-label={`${cert.title} dari ${cert.issuer}`} className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-10">
-      <div className="absolute inset-0 bg-ink/90 backdrop-blur-sm" onClick={onClose} />
+      <div className="modal-backdrop absolute inset-0 bg-ink/90" onClick={onClose} />
       <img
         src={`/certificates/${cert.image}-1920.webp`}
         srcSet={`/certificates/${cert.image}-1280.webp 1280w, /certificates/${cert.image}-1920.webp 1920w`}
@@ -30,7 +30,7 @@ function Lightbox({ cert, onClose }) {
         width="1920"
         height="1357"
         alt={`${cert.title} untuk Gani Gustio dari ${cert.issuer}`}
-        className="relative max-h-full w-auto max-w-full rounded-xl shadow-2xl"
+        className="modal-panel relative max-h-full w-auto max-w-full rounded-xl shadow-2xl"
       />
       <button
         ref={closeBtn}
@@ -57,7 +57,7 @@ export function Certificates() {
       className="cv scroll-mt-16 px-5 py-28 sm:px-8 sm:py-36"
     >
       <div className="mx-auto max-w-7xl">
-        <SectionHeading label="Sertifikat" title="Bukti kecil dari kerja keras." />
+        <SectionHeading label="Sertifikat" title="Oleh-oleh dari magang." />
 
         <div className="grid items-center gap-14 lg:grid-cols-[1.25fr_1fr]">
           <div data-reveal className="relative px-2 pt-4 sm:px-6">
