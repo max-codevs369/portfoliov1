@@ -88,14 +88,20 @@ export function BarcodeIDCard() {
         <div className="relative h-full w-full rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950 shadow-2xl shadow-black">
           <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-zinc-900 to-black">
             <img
-              src="/profile/ganigustio.png"
-              alt="Gani Gustio"
+              src="/profile/ganigustio-320.webp"
+              srcSet="/profile/ganigustio-320.webp 320w, /profile/ganigustio-640.webp 640w"
+              sizes="256px"
+              width="320"
+              height="426"
+              alt="Foto Gani Gustio"
+              fetchPriority="high"
+              decoding="async"
               className="h-full w-full object-cover"
               draggable={false}
             />
           </div>
 
-          <div className="absolute inset-0 flex items-stretch opacity-90">
+          <div className="absolute inset-0 flex items-stretch opacity-90" aria-hidden="true">
             {stripes.map((_, i) => {
               const w = i % 7 === 0 ? 3 : i % 3 === 0 ? 2 : 1;
               const on = i % 2 === 0 || i % 5 === 0;
@@ -122,7 +128,7 @@ export function BarcodeIDCard() {
         </div>
       </div>
 
-      <p className="mt-4 text-center font-mono text-[11px] text-zinc-600">
+      <p className="mt-4 text-center font-mono text-[11px] text-zinc-400" aria-hidden="true">
         tarik kartunya
       </p>
     </div>

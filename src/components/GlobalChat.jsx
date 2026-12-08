@@ -5,36 +5,29 @@ import {
   addDoc,
   query,
   orderBy,
+  limit,
   onSnapshot,
   serverTimestamp,
   Timestamp,
 } from "firebase/firestore";
 import { MessageCircle, Send } from "lucide-react";
-import { getOrCreateDeviceId, formatDateLabel, groupByDate, USERNAME_KEY } from "../utils/helpers";
+import { getOrCreateDeviceId, groupByDate, USERNAME_KEY } from "../utils/helpers";
 
 export function GlobalChat() {
   const [deviceId] = useState(getOrCreateDeviceId);
-  const [username, setUsername] = useState("");
-  const [nameConfirmed, setNameConfirmed] = useState(false);
+  const [username, setUsername] = useState(() => localStorage.getItem(USERNAME_KEY) || "");
+  const [nameConfirmed, setNameConfirmed] = useState(() => Boolean(localStorage.getItem(USERNAME_KEY)));
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
-  const bottomRef = useRef(null);
+  const listRef = useRef(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem(USERNAME_KEY);
-    if (saved) {
-      setUsername(saved);
-      setNameConfirmed(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    const q = query(collection(db, "messages"), orderBy("createdAt", "asc"));
+    const q = query(collection(db, "messages"), orderBy("createdAt", "desc"), limit(150));
     const unsub = onSnapshot(
       q,
       (snapshot) => {
-        const list = snapshot.docs.map((doc) => {
+        const list = snapshot.docs.reverse().map((doc) => {
           const data = doc.data();
           const date =
             data.createdAt instanceof Timestamp ? data.createdAt.toDate() : new Date();
@@ -49,7 +42,8 @@ export function GlobalChat() {
   }, []);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const el = listRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages]);
 
   const confirmName = () => {
@@ -73,18 +67,18 @@ export function GlobalChat() {
         createdAt: serverTimestamp(),
       });
     } catch {
-      // gagal kirim
+      setDraft(text);
     }
   };
 
   const grouped = groupByDate(messages);
 
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 overflow-hidden">
+    <div className="rounded-2xl border border-zinc-800 bg-zinc-950/70 overflow-hidden">
       <div className="flex items-center gap-2 border-b border-zinc-800 px-5 py-3.5">
         <MessageCircle size={16} className="text-sky-400" />
         <span className="text-sm font-medium text-zinc-200">Chat Global</span>
-        <span className="ml-auto text-[11px] text-zinc-500 font-mono hidden sm:inline">
+        <span className="ml-auto text-[11px] text-zinc-400 font-mono hidden sm:inline">
           realtime &middot; tersimpan permanen
         </span>
       </div>
@@ -92,10 +86,11 @@ export function GlobalChat() {
       {!nameConfirmed ? (
         <div className="p-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
           <input
+            aria-label="Nama panggilan"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             placeholder="Masukkan nama panggilanmu"
-            className="flex-1 rounded-md bg-zinc-900 border border-zinc-800 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-sky-500"
+            className="flex-1 rounded-md bg-zinc-900 border border-zinc-800 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-sky-500"
             onKeyDown={(e) => e.key === "Enter" && confirmName()}
           />
           <button
@@ -108,16 +103,20 @@ export function GlobalChat() {
       ) : (
         <>
           <div
-            className="h-96 overflow-y-auto px-4 py-4 space-y-1"
+            ref={listRef}
+            role="log"
+            aria-label="Pesan chat global"
+            tabIndex={0}
+            className="h-96 overflow-y-auto overscroll-contain px-4 py-4 space-y-1"
             style={{
               backgroundImage:
                 "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.03) 1px, transparent 0)",
               backgroundSize: "20px 20px",
             }}
           >
-            {loading && <p className="text-sm text-zinc-500 text-center">Memuat percakapan...</p>}
+            {loading && <p className="text-sm text-zinc-400 text-center">Memuat percakapan...</p>}
             {!loading && messages.length === 0 && (
-              <p className="text-sm text-zinc-500 text-center">
+              <p className="text-sm text-zinc-400 text-center">
                 Belum ada pesan. Jadilah yang pertama menyapa!
               </p>
             )}
@@ -137,7 +136,7 @@ export function GlobalChat() {
                       <div
                         className={`max-w-[75%] rounded-2xl px-3.5 py-2 ${
                           isMine
-                            ? "bg-emerald-600 text-white rounded-br-sm"
+                            ? "bg-emerald-700 text-white rounded-br-sm"
                             : "bg-zinc-800 text-zinc-100 rounded-bl-sm"
                         }`}
                       >
@@ -147,7 +146,7 @@ export function GlobalChat() {
                         <p className="text-sm break-words whitespace-pre-wrap">{m.text}</p>
                         <p
                           className={`text-[10px] mt-1 text-right ${
-                            isMine ? "text-emerald-100/70" : "text-zinc-500"
+                            isMine ? "text-emerald-50" : "text-zinc-400"
                           }`}
                         >
                           {m.date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
@@ -158,15 +157,15 @@ export function GlobalChat() {
                 })}
               </div>
             ))}
-            <div ref={bottomRef} />
           </div>
 
           <form onSubmit={sendMessage} className="flex items-center gap-2 border-t border-zinc-800 p-3">
             <input
+              aria-label="Tulis pesan"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder="Tulis pesan..."
-              className="flex-1 rounded-full bg-zinc-900 border border-zinc-800 px-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-sky-500"
+              className="flex-1 rounded-full bg-zinc-900 border border-zinc-800 px-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-sky-500"
             />
             <button
               type="submit"

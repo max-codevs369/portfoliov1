@@ -1,0 +1,18 @@
+# Gani Gustio
+
+> Portofolio Gani Gustio, Full Stack Developer dari Padang, Sumatera Barat. Membangun aplikasi web dari database, API, tampilan, sampai server produksi.
+
+## Proyek
+
+- [GenZ Chat](https://chat.mibersduoanam.my.id): aplikasi chat realtime dengan pesan suara, status, dan panggilan video. Laravel, Livewire, PostgreSQL.
+- [ResuMate](https://resumate.alwaysdata.net): pembuat CV ramah ATS dengan editor pratinjau langsung dan pemeriksa CV berbasis AI. Laravel, React, Inertia.
+- [FinTrack](https://fintrack-money.netlify.app): pengelola keuangan pribadi dengan anggaran, tagihan, dan notifikasi push. Go, React, PostgreSQL.
+- [MemoSpace](https://memospace.mibersduoanam.my.id): aplikasi catatan berbasis Flask dan PostgreSQL.
+- [Mibers Duo Anam](https://mibersduoanam.my.id): website kelas dengan album, timeline, dan panel admin. Next.js, PostgreSQL.
+- [Kas MI 1B](https://finance.mibersduoanam.my.id): pencatatan uang kas kelas khusus anggota. Laravel.
+
+## Kontak
+
+- [GitHub](https://github.com/max-codevs369)
+- [LinkedIn](https://www.linkedin.com/in/gani-gustioa75a393b6)
+- [Email](mailto:ghani170807@gmail.com)

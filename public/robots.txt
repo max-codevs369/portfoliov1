@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap:
-https://ganigustio.vercel.app/sitemap.xml
+Sitemap: https://ganigustio.vercel.app/sitemap.xml

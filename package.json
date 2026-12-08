@@ -5,12 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/sora": "^5.3.1",
     "@tailwindcss/vite": "^4.3.3",
+    "animejs": "^5.0.0",
     "firebase": "^12.19.0",
     "lucide-react": "^0.383.0",
     "react": "^19.2.8",

@@ -1,1 +1,115 @@
 @import "tailwindcss";
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/jetbrains-mono";
+
+@font-face {
+  font-family: "Sora Fallback";
+  src: local("Arial"), local("ArialMT"), local("Roboto");
+  size-adjust: 111.5%;
+  ascent-override: 86.99%;
+  descent-override: 26.01%;
+  line-gap-override: 0%;
+}
+
+@theme {
+  --font-sans: "Sora Variable", "Sora Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-ink: #07090d;
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color-scheme: dark;
+    scrollbar-gutter: stable;
+  }
+  body {
+    @apply bg-ink font-sans text-zinc-100 antialiased;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: rgb(56 189 248 / 0.3);
+  }
+  :focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  html.locked {
+    overflow: hidden;
+  }
+}
+
+@keyframes caret-blink {
+  0%, 45% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.caret-blink { animation: caret-blink 1s steps(1) infinite; }
+
+@keyframes scan-move {
+  0% { top: -10%; }
+  100% { top: 105%; }
+}
+.scan-line { animation: scan-move 2.6s ease-in-out infinite alternate; }
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+.marquee-track { animation: marquee 40s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.pulse-ring { animation: pulse-ring 1.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+
+.cv {
+  content-visibility: auto;
+  overflow: hidden;
+  contain-intrinsic-size: auto var(--cv-sm);
+}
+
+@media (min-width: 768px) {
+  .cv { contain-intrinsic-size: auto var(--cv-md); }
+}
+
+@media (min-width: 1024px) {
+  .cv { contain-intrinsic-size: auto var(--cv-lg); }
+}
+
+.grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 75%);
+}
+
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(255 255 255 / 0.09);
+}
+
+.card-glow {
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal],
+  .js [data-stagger] > *,
+  .js .hero-chip,
+  .js .hero-in {
+    opacity: 0;
+  }
+  .js .bar-fill {
+    transform: scaleX(0);
+  }
+  .js .draw-line {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret-blink, .scan-line, .marquee-track, .pulse-ring { animation: none !important; }
+}
