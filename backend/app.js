@@ -90,7 +90,7 @@ async function deliver({ name, email, message }) {
       _template: "box",
       _captcha: "false",
     }),
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(25000),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || String(data.success) !== "true") throw new Error(data.message || `HTTP ${res.status}`);

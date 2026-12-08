@@ -48,7 +48,7 @@
   ],
   "functions": {
     "api/index.js": {
-      "maxDuration": 15
+      "maxDuration": 30
     }
   }
 }
