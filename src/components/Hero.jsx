@@ -28,9 +28,9 @@ export function Hero({ onNavigate }) {
           </p>
         </div>
         <div className="hidden md:block absolute inset-0">
-          {CHIPS.map((c) => (
+          {CHIPS.map((c, i) => (
             <div key={c.text} data-depth={c.depth} className={`absolute ${c.className}`}>
-              <span data-mouse={c.mouse} className="hero-chip inline-block rounded-lg border border-white/10 bg-zinc-900/70 px-3 py-1.5 font-mono text-xs shadow-xl shadow-black/40 backdrop-blur-sm">
+              <span data-mouse={c.mouse} style={{ "--i": i }} className="hero-chip inline-block rounded-lg border border-white/10 bg-zinc-900/70 px-3 py-1.5 font-mono text-xs shadow-xl shadow-black/40 backdrop-blur-sm">
                 {c.text}
               </span>
             </div>

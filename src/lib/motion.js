@@ -4,19 +4,6 @@ const $ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const queue = [];
 const each = (selector, fn) => $(selector).forEach((el) => queue.push(() => fn(el)));
 
-function heroIntro() {
-  animate(".hero-chip", {
-    opacity: [0, 1],
-    scale: [0.4, 1],
-    y: [30, 0],
-    delay: stagger(110, { start: 300, from: "center" }),
-    duration: 1100,
-    ease: "outElastic(1, .65)",
-  });
-  animate(".hero-underline", { scaleX: [0, 1], duration: 1200, delay: 350, ease: "inOutExpo" });
-  animate(".hero-card", { rotate: [-9, 0], y: [-40, 0], duration: 1600, ease: "outElastic(1, .45)" });
-}
-
 function heroParallax() {
   each("[data-depth]", (el) => {
     animate(el, {
@@ -200,11 +187,17 @@ const nextTask = () =>
     else setTimeout(resolve, 0);
   });
 
-const whenIdle = () =>
+const ENGAGE = ["scroll", "wheel", "pointermove", "pointerdown", "touchstart", "keydown"];
+
+const whenEngaged = () =>
   new Promise((resolve) => {
-    const go = () => ("requestIdleCallback" in window ? requestIdleCallback(resolve, { timeout: 1200 }) : setTimeout(resolve, 200));
-    if (document.readyState === "complete") go();
-    else addEventListener("load", go, { once: true });
+    const go = () => {
+      ENGAGE.forEach((type) => removeEventListener(type, go));
+      resolve();
+    };
+    const visible = $("[data-reveal], [data-stagger]").some((el) => el.getBoundingClientRect().top < innerHeight);
+    if (scrollY > 0 || visible) return go();
+    ENGAGE.forEach((type) => addEventListener(type, go, { passive: true, once: true }));
   });
 
 export function initMotion() {
@@ -212,13 +205,13 @@ export function initMotion() {
   const cleanups = [];
   const scopes = [];
   let stopped = false;
-  const steps = [heroIntro, heroParallax, mouseParallax, progressBar, reveals, words, sideScroll, timeline, skills, projects];
+  const steps = [heroParallax, mouseParallax, progressBar, reveals, words, sideScroll, timeline, skills, projects];
 
   queue.length = 0;
   steps.forEach((step) => queue.push(() => step(cleanups)));
 
   (async () => {
-    await whenIdle();
+    await whenEngaged();
     while (queue.length && !stopped) {
       const start = performance.now();
       scopes.push(
