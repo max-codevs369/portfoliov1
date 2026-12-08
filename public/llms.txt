@@ -1,6 +1,6 @@
 # Gani Gustio
 
-> Portofolio Gani Gustio, Full Stack Developer dari Padang, Sumatera Barat. Membangun aplikasi web dari database, API, tampilan, sampai server produksi.
+> Portofolio Gani Gustio, Full Stack Developer. Membangun aplikasi web dari database, API, tampilan, sampai server produksi.
 
 ## Proyek
 

@@ -12,6 +12,7 @@ const loadFooter = () => import("./components/Footer");
 const About = pick(() => import("./components/About"), "About");
 const Skills = pick(() => import("./components/Skills"), "Skills");
 const Projects = pick(() => import("./components/Projects"), "Projects");
+const Certificates = pick(() => import("./components/Certificates"), "Certificates");
 const Contact = pick(() => import("./components/Contact"), "Contact");
 const ChatSection = pick(() => import("./components/ChatSection"), "ChatSection");
 const BigText = pick(loadFooter, "BigText");
@@ -69,10 +70,11 @@ export default function App() {
     <>
       <a
         href="#main"
-        className="sr-only z-[70] rounded-md bg-sky-400 px-3 py-2 text-sm font-semibold text-zinc-950 focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+        className="sr-only z-[70] rounded-full bg-lime px-4 py-2 text-sm font-bold text-ink focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
       >
         Lewati ke konten
       </a>
+      <div className="grain pointer-events-none fixed inset-0 z-[55]" aria-hidden="true" />
       <Navbar active={active} onNavigate={goTo} />
       <main id="main">
         <Hero onNavigate={goTo} />
@@ -81,13 +83,16 @@ export default function App() {
           <About />
         </Part>
         <Part id="divider">
-          <BigText>DATABASE · API · UI · DEPLOY</BigText>
+          <BigText>DARI DATABASE SAMPAI LAYAR ✱</BigText>
         </Part>
         <Part id="skills">
           <Skills />
         </Part>
         <Part id="projects">
           <Projects onOpen={setSelected} />
+        </Part>
+        <Part id="certificates">
+          <Certificates />
         </Part>
         <Part id="contact">
           <Contact />

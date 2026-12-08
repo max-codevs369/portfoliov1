@@ -1,6 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/sora";
-@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/inter/wght.css";
 
 @font-face {
   font-family: "Caveat Notes";
@@ -10,19 +9,25 @@
 }
 
 @font-face {
-  font-family: "Sora Fallback";
+  font-family: "Inter Fallback";
   src: local("Arial"), local("ArialMT"), local("Roboto");
-  size-adjust: 111.5%;
-  ascent-override: 86.99%;
-  descent-override: 26.01%;
+  size-adjust: 106.07%;
+  ascent-override: 91.33%;
+  descent-override: 22.74%;
   line-gap-override: 0%;
 }
 
 @theme {
-  --font-sans: "Sora Variable", "Sora Fallback", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-sans: "Inter Variable", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-hand: "Caveat Notes", "Segoe Print", "Comic Sans MS", cursive;
-  --color-ink: #07090d;
+  --color-ink: #0c0b0a;
+  --color-coal: #151311;
+  --color-soot: #1d1a17;
+  --color-line: #2c2824;
+  --color-paper: #f4efe6;
+  --color-muted: #a9a297;
+  --color-flame: #ff5b35;
+  --color-lime: #dcf763;
 }
 
 @layer base {
@@ -30,16 +35,19 @@
     background: var(--color-ink);
     color-scheme: dark;
     scrollbar-gutter: stable;
-  }
-  body {
-    @apply bg-ink font-sans text-zinc-100 antialiased;
     overflow-x: clip;
   }
+  body {
+    @apply bg-ink font-sans text-paper antialiased;
+    overflow-x: clip;
+    font-feature-settings: "ss01", "cv11";
+  }
   ::selection {
-    background: rgb(56 189 248 / 0.3);
+    background: var(--color-lime);
+    color: var(--color-ink);
   }
   :focus-visible {
-    outline: 2px solid #38bdf8;
+    outline: 2px solid var(--color-lime);
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -48,23 +56,21 @@
   }
 }
 
-@keyframes caret-blink {
-  0%, 45% { opacity: 1; }
-  50%, 100% { opacity: 0; }
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  opacity: 0.05;
 }
-.caret-blink { animation: caret-blink 1s steps(1) infinite; }
-
-@keyframes scan-move {
-  0% { top: -10%; }
-  100% { top: 105%; }
-}
-.scan-line { animation: scan-move 2.6s ease-in-out infinite alternate; }
 
 @keyframes marquee {
   to { transform: translateX(-50%); }
 }
-.marquee-track { animation: marquee 40s linear infinite; }
+.marquee-track { animation: marquee 45s linear infinite; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+.spin-slow { animation: spin-slow 18s linear infinite; }
 
 @keyframes pulse-ring {
   0% { transform: scale(1); opacity: 0.7; }
@@ -86,33 +92,14 @@
   .cv { contain-intrinsic-size: auto var(--cv-lg); }
 }
 
-.grid-bg {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 75%);
-}
-
 .outline-text {
   color: transparent;
-  -webkit-text-stroke: 1px rgb(255 255 255 / 0.09);
-}
-
-.card-glow {
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%);
+  -webkit-text-stroke: 1.5px rgb(244 239 230 / 0.09);
 }
 
 .card-glare {
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.11), transparent 65%);
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.14), transparent 65%);
   mix-blend-mode: soft-light;
-}
-
-.card-edge {
-  padding: 1px;
-  background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 0%), var(--accent), transparent 70%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 
 .tilt-card {
@@ -127,27 +114,48 @@
   transform: translateZ(calc(var(--z, 0) * 1px));
 }
 
+.tape::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  width: 70px;
+  height: 20px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: rgb(244 239 230 / 0.16);
+  backdrop-filter: blur(1px);
+  border-left: 1px dashed rgb(244 239 230 / 0.25);
+  border-right: 1px dashed rgb(244 239 230 / 0.25);
+  z-index: 2;
+}
+
 .sticker {
   font-family: var(--font-hand);
   line-height: 1;
 }
 
-.sticker::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -9px;
-  width: 46px;
-  height: 16px;
-  translate: -50% 0;
-  rotate: -4deg;
-  background: rgb(250 250 250 / 0.14);
-  border-left: 1px dashed rgb(250 250 250 / 0.2);
-  border-right: 1px dashed rgb(250 250 250 / 0.2);
-}
-
 .hand-path {
   stroke-dasharray: 1;
+}
+
+.strap {
+  stroke-dasharray: 2 7;
+}
+
+.lanyard-card {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  backface-visibility: hidden;
+}
+
+.card-face {
+  backface-visibility: hidden;
+}
+
+.card-back {
+  transform: rotateY(180deg);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -155,16 +163,17 @@
   .js [data-stagger] > * {
     opacity: 0;
   }
-  .hero-chip {
-    animation: hero-chip-in 1s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
-    animation-delay: calc(250ms + var(--i, 0) * 110ms);
+  .hero-line {
+    animation: hero-line-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(80ms + var(--i, 0) * 120ms);
   }
-  .hero-underline {
-    animation: hero-underline-in 1.1s cubic-bezier(0.87, 0, 0.13, 1) 0.3s backwards;
+  .hero-pop {
+    animation: hero-pop-in 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: calc(500ms + var(--i, 0) * 110ms);
   }
-  .hero-card {
+  .rig-swing {
     transform-origin: 50% 0;
-    animation: hero-card-swing 1.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: rig-swing 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
   }
   .js .bar-fill {
     transform: scaleX(0);
@@ -176,38 +185,39 @@
     stroke-dashoffset: 1;
   }
   .hero-hand .hand-path {
-    animation: hand-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 1.2s backwards;
+    animation: hand-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 1.4s backwards;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .caret-blink, .scan-line, .marquee-track, .pulse-ring { animation: none !important; }
+  .marquee-track, .pulse-ring, .spin-slow { animation: none !important; }
 }
 
-@keyframes hero-chip-in {
+@keyframes hero-line-in {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes hero-pop-in {
   from {
     opacity: 0;
-    transform: translateY(30px) scale(0.4);
+    transform: scale(0.5) rotate(-12deg);
   }
 }
 
-@keyframes hero-underline-in {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes hero-card-swing {
+@keyframes rig-swing {
   0% {
-    opacity: 0;
-    transform: translateY(-40px) rotate(-9deg);
+    transform: rotate(-14deg);
   }
-  45% {
-    opacity: 1;
-    transform: translateY(0) rotate(4deg);
+  40% {
+    transform: rotate(8deg);
   }
-  70% {
-    transform: rotate(-1.5deg);
+  65% {
+    transform: rotate(-3.5deg);
+  }
+  85% {
+    transform: rotate(1.2deg);
   }
   100% {
     transform: none;

@@ -6,13 +6,13 @@ const GlobalChat = lazy(() => import("./GlobalChat").then((m) => ({ default: m.G
 
 function Placeholder({ onLoad }) {
   return (
-    <div className="flex h-[30rem] flex-col items-center justify-center gap-4 rounded-2xl border border-zinc-800 bg-zinc-950/70 p-6 text-center">
-      <MessageCircle size={28} className="text-sky-400" aria-hidden="true" />
-      <p className="max-w-xs text-sm text-zinc-400">Obrolan dimuat saat kamu sampai di sini, supaya halaman tetap ringan.</p>
+    <div className="flex h-[30rem] flex-col items-center justify-center gap-4 rounded-[26px] border border-line bg-coal p-6 text-center">
+      <MessageCircle size={28} className="text-flame" aria-hidden="true" />
+      <p className="max-w-xs text-sm text-muted">Obrolannya dimuat saat kamu sampai di sini, biar halamannya tetap ringan.</p>
       <button
         type="button"
         onClick={onLoad}
-        className="rounded-lg border border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-100 transition hover:border-sky-400"
+        className="rounded-full border border-line px-5 py-2.5 text-sm font-bold text-paper transition-colors hover:border-paper"
       >
         Buka chat sekarang
       </button>
@@ -48,10 +48,15 @@ export function ChatSection() {
   }, [load]);
 
   return (
-    <section id="chat" style={{ "--cv-sm": "880px", "--cv-md": "925px", "--cv-lg": "938px" }} ref={ref} className="cv scroll-mt-16 border-b border-zinc-900 px-5 py-24 sm:px-8 sm:py-32">
+    <section
+      id="chat"
+      ref={ref}
+      style={{ "--cv-sm": "1000px", "--cv-md": "1000px", "--cv-lg": "1000px" }}
+      className="cv scroll-mt-16 px-5 py-28 sm:px-8 sm:py-36"
+    >
       <div className="mx-auto max-w-3xl">
-        <SectionHeading index="05" label="Diskusi" title="Chat global">
-          Ruang obrolan terbuka untuk semua pengunjung. Pesan tersimpan dan tetap ada meski halaman di-refresh.
+        <SectionHeading label="Ruang ngobrol" title="Tinggalin jejak di sini.">
+          Chat terbuka untuk semua pengunjung. Pesannya tersimpan, jadi orang berikutnya bisa ikut membaca.
         </SectionHeading>
         <div data-reveal>
           {load ? (

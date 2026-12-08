@@ -1,51 +1,51 @@
-import { Github, Instagram, Linkedin, Mail, MapPin } from "lucide-react";
+import { ArrowUpRight, Github, Instagram, Linkedin, Mail } from "lucide-react";
 import { SOCIALS } from "../data/content";
 import { SectionHeading } from "./SectionHeading";
 import { ContactForm } from "./ContactForm";
 import { HandArrow, Note } from "./Note";
 
 const LINKS = [
-  { href: SOCIALS.instagram, label: "Instagram", Icon: Instagram },
-  { href: SOCIALS.linkedin, label: "LinkedIn", Icon: Linkedin },
-  { href: SOCIALS.github, label: "GitHub", Icon: Github },
+  { href: `mailto:${SOCIALS.email}`, label: "Email", value: SOCIALS.email, Icon: Mail },
+  { href: SOCIALS.linkedin, label: "LinkedIn", value: "Gani Gustio", Icon: Linkedin },
+  { href: SOCIALS.github, label: "GitHub", value: "max-codevs369", Icon: Github },
+  { href: SOCIALS.instagram, label: "Instagram", value: "@ganzeventeen", Icon: Instagram },
 ];
 
 export function Contact() {
   return (
-    <section id="contact" style={{ "--cv-sm": "1095px", "--cv-md": "734px", "--cv-lg": "718px" }} className="cv scroll-mt-16 border-b border-zinc-900 px-5 py-24 sm:px-8 sm:py-32">
-      <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-2">
+    <section
+      id="contact"
+      style={{ "--cv-sm": "1500px", "--cv-md": "1100px", "--cv-lg": "850px" }}
+      className="cv scroll-mt-16 px-5 py-28 sm:px-8 sm:py-36"
+    >
+      <div className="mx-auto grid max-w-7xl gap-14 [&>*]:min-w-0 lg:grid-cols-[1fr_1.1fr]">
         <div>
-          <SectionHeading index="04" label="Kontak" title="Mari terhubung">
-            Punya proyek, tawaran magang, atau sekadar ingin ngobrol soal teknologi? Kirim pesan atau sapa saya lewat sosial media.
+          <SectionHeading label="Kontak" title="Ada proyek? Ayo ngobrol.">
+            Tawaran magang, ide aplikasi, atau sekadar mau tanya-tanya soal ngoding. Semua pesan saya baca sendiri.
           </SectionHeading>
-          <div data-stagger="80" className="-mt-4 space-y-4">
-            <p className="flex items-center gap-2.5 text-sm text-zinc-300">
-              <MapPin size={16} className="text-sky-400" aria-hidden="true" /> Padang, Sumatera Barat, Indonesia
-            </p>
-            <a href={`mailto:${SOCIALS.email}`} className="flex w-fit items-center gap-2.5 text-sm text-zinc-300 hover:text-sky-300">
-              <Mail size={16} className="text-sky-400" aria-hidden="true" /> {SOCIALS.email}
-            </a>
-            <div className="flex flex-wrap gap-3 pt-2">
-              {LINKS.map(({ href, label, Icon }) => (
+          <ul data-stagger="80" className="-mt-4 divide-y divide-line border-y border-line">
+            {LINKS.map(({ href, label, value, Icon }) => (
+              <li key={label}>
                 <a
-                  key={label}
                   href={href}
-                  target="_blank"
+                  target={href.startsWith("mailto:") ? undefined : "_blank"}
                   rel="noopener noreferrer"
-                  data-magnetic="0.35"
-                  className="flex items-center gap-2 rounded-lg border border-zinc-800 px-4 py-2.5 text-sm text-zinc-200 transition-colors hover:border-zinc-500"
+                  className="group flex items-center gap-4 py-4 transition-colors hover:text-flame"
                 >
-                  <Icon size={16} aria-hidden="true" /> {label}
+                  <Icon size={18} className="text-muted transition-colors group-hover:text-flame" aria-hidden="true" />
+                  <span className="hidden w-24 shrink-0 text-sm font-semibold text-muted sm:inline">{label}</span>
+                  <span className="min-w-0 truncate font-semibold">{value}</span>
+                  <ArrowUpRight size={18} className="ml-auto shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
                 </a>
-              ))}
-            </div>
-          </div>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div data-reveal className="relative rounded-2xl border border-zinc-800 bg-zinc-950/70 p-6 transition-colors focus-within:border-zinc-700 sm:p-8">
-          <div className="pointer-events-none absolute -left-40 top-8 hidden flex-col items-end text-amber-200 md:flex" aria-hidden="true">
-            <Note rotate={-7}>langsung ke inbox saya</Note>
-            <HandArrow dir="right" className="mt-1 h-10 w-12" />
+        <div data-reveal className="relative self-start rounded-[28px] bg-paper p-6 text-ink sm:p-9">
+          <div className="pointer-events-none absolute -top-12 right-6 flex items-end gap-1 text-lime" aria-hidden="true">
+            <Note rotate={-5}>langsung masuk inbox saya</Note>
+            <HandArrow dir="down" className="h-10 w-10" />
           </div>
           <ContactForm />
         </div>

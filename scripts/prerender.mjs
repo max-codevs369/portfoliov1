@@ -6,7 +6,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const dist = join(root, "dist");
 const ssr = join(root, "dist-ssr");
 
-const { render, spriteMarkup } = await import(pathToFileURL(join(ssr, "entry-server.js")).href);
+const { render } = await import(pathToFileURL(join(ssr, "entry-server.js")).href);
 const appHtml = await render();
 
 let html = readFileSync(join(dist, "index.html"), "utf8");
@@ -15,14 +15,14 @@ html = html.replace(/<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>
   return `<style>${readFileSync(join(dist, href), "utf8")}</style>`;
 });
 
-const sora = readdirSync(join(dist, "assets")).find((f) => /^sora-latin-wght-normal-.*\.woff2$/.test(f));
-if (sora) {
-  html = html.replace("</title>", `</title>\n    <link rel="preload" href="/assets/${sora}" as="font" type="font/woff2" crossorigin>`);
+const inter = readdirSync(join(dist, "assets")).find((f) => /^inter-latin-wght-normal-.*\.woff2$/.test(f));
+if (inter) {
+  html = html.replace("</title>", `</title>\n    <link rel="preload" href="/assets/${inter}" as="font" type="font/woff2" crossorigin>`);
 }
 
 const manifest = JSON.parse(readFileSync(join(dist, ".vite", "manifest.json"), "utf8"));
 const entry = Object.values(manifest).find((m) => m.isEntry);
-const skip = /GlobalChat|motion|icons\.sprite/;
+const skip = /GlobalChat|motion/;
 const files = new Set();
 const collect = (key) => {
   const m = manifest[key];
@@ -34,7 +34,7 @@ const collect = (key) => {
 const preloads = [...files].map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`).join("");
 html = html.replace("</head>", `${preloads}</head>`);
 
-html = html.replace('<div id="root"></div>', `${spriteMarkup()}<div id="root">${appHtml}</div>`);
+html = html.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
 writeFileSync(join(dist, "index.html"), html);
 rmSync(ssr, { recursive: true, force: true });
 rmSync(join(dist, ".vite"), { recursive: true, force: true });

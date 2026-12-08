@@ -1,42 +1,34 @@
 # Portfolio — Gani Gustio
 
-Website portofolio pribadi Gani Gustio, seorang Full Stack Developer. Dibangun menggunakan React + Vite dengan Tailwind CSS untuk styling.
+Website portofolio pribadi Gani Gustio, seorang Full Stack Developer. Frontend React + Vite yang di-prerender, backend kecil Express.js untuk form kontak.
 
 ## Tentang
 
-Portofolio ini menampilkan profil, keahlian, pengalaman, dan proyek-proyek yang telah dikerjakan, dilengkapi dengan:
-
-- **Landing page interaktif** dengan animasi typing terminal dan kartu ID drag-and-drop
-- **Tech stack marquee** menampilkan teknologi yang dikuasai
-- **Timeline perjalanan** pendidikan dan pengalaman kerja
-- **Skill bar** dengan animasi progress
-- **Showcase proyek** lengkap dengan detail dan tautan demo/source code
-- **Form kontak** terintegrasi WhatsApp
+- **Hero** dengan nama besar, parallax berlapis, dan kartu ID bertali yang bisa ditarik, dilempar, dan dibalik
+- **Proyek** dalam panel bertumpuk saat di-scroll, detail berisi fitur dan teknologi
+- **Sertifikat** yang bisa diperbesar
+- **Keahlian** per bagian dengan kartu yang miring mengikuti kursor
+- **Form kontak** yang dikirim lewat API Express, langsung masuk ke email
 - **Chat global realtime** menggunakan Firebase Firestore
 
 ## Tech Stack
 
-- **Frontend:** React, Vite, Tailwind CSS
-- **Icons:** Lucide React
+- **Frontend:** React, Vite, Tailwind CSS, anime.js, font Inter
+- **Backend:** Express.js (jalan sebagai Vercel Function di `/api`)
 - **Realtime Database:** Firebase Firestore
 
 ## Menjalankan Proyek
 
-Install dependencies:
-
 ```bash
 npm install --legacy-peer-deps
+npm run dev:api   # API Express di http://localhost:8787
+npm run dev       # Vite, /api diteruskan ke API di atas
 ```
 
-Jalankan development server:
+Tes API dan build production:
 
 ```bash
-npm run dev
-```
-
-Build untuk production:
-
-```bash
+npm test
 npm run build
 ```
 
@@ -48,4 +40,4 @@ npm run build
 
 ---
 
-© 2026 Gani Gustio. Dibuat dengan React & Tailwind CSS.
+© 2026 Gani Gustio. Dibuat dengan React, Tailwind CSS & Express.

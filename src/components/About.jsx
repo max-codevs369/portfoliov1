@@ -1,31 +1,46 @@
 import { SectionHeading } from "./SectionHeading";
-import { TypingTerminal } from "./TypingTerminal";
 import { JourneyTimeline } from "./JourneyTimeline";
+import { Note } from "./Note";
 
-const TERMINAL = ["I'm Gani Gustio", "I'm a Full Stack Developer", "I ship to production"];
+const FACTS = [
+  { k: "Sekarang", v: "Kuliah D3 Manajemen Informatika di Politeknik Negeri Padang" },
+  { k: "Sehari-hari", v: "Laravel, React, Go, dan sekarang juga Express.js" },
+  { k: "Terbuka untuk", v: "Magang, proyek freelance, atau sekadar diskusi" },
+];
 
 export function About() {
   return (
-    <section id="about" style={{ "--cv-sm": "1852px", "--cv-md": "1247px", "--cv-lg": "1088px" }} className="cv scroll-mt-16 border-b border-zinc-900 px-5 py-24 sm:px-8 sm:py-32">
-      <div className="mx-auto max-w-6xl">
-        <SectionHeading index="01" label="Tentang saya" title="Kode adalah cara saya bercerita" />
+    <section
+      id="about"
+      style={{ "--cv-sm": "1900px", "--cv-md": "1400px", "--cv-lg": "1150px" }}
+      className="cv scroll-mt-16 px-5 py-28 sm:px-8 sm:py-36"
+    >
+      <div className="mx-auto max-w-7xl">
+        <SectionHeading label="Tentang saya" title="Senang bikin hal yang dipakai orang." />
 
-        <div className="grid gap-14 md:grid-cols-2">
+        <div className="grid gap-16 lg:grid-cols-[1.15fr_1fr]">
           <div>
-            <p data-words className="text-xl sm:text-2xl leading-relaxed text-zinc-100">
-              Saya terbiasa memegang proyek dari awal sampai akhir: merancang struktur data, membangun API yang andal, menyusun tampilan yang nyaman, lalu memasangnya di server sendiri.
+            <p data-words className="text-2xl font-medium leading-snug tracking-[-0.02em] text-paper sm:text-3xl">
+              Saya biasa memegang proyek dari awal sampai akhir: merancang database, membangun API, menyusun tampilan yang nyaman, lalu memasangnya sampai bisa diakses siapa saja.
             </p>
-            <p data-reveal className="mt-6 leading-relaxed text-zinc-400">
-              Bagi saya, kode yang rapi, performa yang kencang, dan pengalaman pengguna yang enak bukan sekadar target, melainkan standar kerja. Di luar coding, saya senang mencoba tools baru dan membaca dokumentasi teknis sampai tuntas.
+            <p data-reveal className="mt-7 max-w-xl text-lg leading-relaxed text-muted">
+              Kode yang rapi dan aplikasi yang cepat itu standar buat saya. Di luar ngoding, saya suka mencoba tools baru dan membaca dokumentasi sampai tuntas.
             </p>
-            <div data-reveal className="mt-10">
-              <TypingTerminal lines={TERMINAL} />
-            </div>
+
+            <dl data-stagger="90" className="mt-12 divide-y divide-line border-y border-line">
+              {FACTS.map((f) => (
+                <div key={f.k} className="grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6">
+                  <dt className="text-sm font-semibold text-flame">{f.k}</dt>
+                  <dd className="text-paper">{f.v}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
-          <div>
-            <p className="mb-3 font-mono text-sm text-amber-300">Perjalanan</p>
-            <h3 className="mb-8 text-xl font-semibold">Pendidikan &amp; pengalaman</h3>
+          <div className="relative">
+            <Note className="absolute -top-10 right-0 text-lime" rotate={-5}>
+              perjalanan sejauh ini
+            </Note>
             <JourneyTimeline />
           </div>
         </div>

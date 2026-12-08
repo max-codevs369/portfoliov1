@@ -1,7 +1,6 @@
 import { StrictMode } from "react";
 import { prerenderToNodeStream } from "react-dom/static";
 import App from "./App.jsx";
-export { spriteMarkup } from "./data/icons.sprite.js";
 
 export async function render() {
   const { prelude } = await prerenderToNodeStream(

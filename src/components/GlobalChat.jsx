@@ -74,11 +74,11 @@ export function GlobalChat() {
   const grouped = groupByDate(messages);
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-950/70 overflow-hidden">
-      <div className="flex items-center gap-2 border-b border-zinc-800 px-5 py-3.5">
-        <MessageCircle size={16} className="text-sky-400" />
-        <span className="text-sm font-medium text-zinc-200">Chat Global</span>
-        <span className="ml-auto text-[11px] text-zinc-400 font-mono hidden sm:inline">
+    <div className="rounded-[26px] border border-line bg-coal overflow-hidden">
+      <div className="flex items-center gap-2 border-b border-line px-5 py-3.5">
+        <MessageCircle size={16} className="text-flame" />
+        <span className="text-sm font-medium text-paper">Chat Global</span>
+        <span className="ml-auto text-[11px] text-muted hidden sm:inline">
           realtime &middot; tersimpan permanen
         </span>
       </div>
@@ -90,12 +90,12 @@ export function GlobalChat() {
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             placeholder="Masukkan nama panggilanmu"
-            className="flex-1 rounded-md bg-zinc-900 border border-zinc-800 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-sky-500"
+            className="flex-1 rounded-md bg-soot border border-line px-3.5 py-2.5 text-sm text-paper placeholder-muted focus:outline-none focus:border-lime"
             onKeyDown={(e) => e.key === "Enter" && confirmName()}
           />
           <button
             onClick={confirmName}
-            className="rounded-md bg-sky-500 text-zinc-950 text-sm font-medium px-5 py-2.5 hover:bg-sky-400 transition-colors"
+            className="rounded-md bg-flame text-ink text-sm font-medium px-5 py-2.5 hover:bg-lime transition-colors"
           >
             Masuk ke chat
           </button>
@@ -114,9 +114,9 @@ export function GlobalChat() {
               backgroundSize: "20px 20px",
             }}
           >
-            {loading && <p className="text-sm text-zinc-400 text-center">Memuat percakapan...</p>}
+            {loading && <p className="text-sm text-muted text-center">Memuat percakapan...</p>}
             {!loading && messages.length === 0 && (
-              <p className="text-sm text-zinc-400 text-center">
+              <p className="text-sm text-muted text-center">
                 Belum ada pesan. Jadilah yang pertama menyapa!
               </p>
             )}
@@ -124,7 +124,7 @@ export function GlobalChat() {
             {grouped.map((group) => (
               <div key={group.label}>
                 <div className="flex justify-center my-3">
-                  <span className="text-[11px] font-medium text-zinc-400 bg-zinc-800/80 px-3 py-1 rounded-full">
+                  <span className="text-[11px] font-medium text-muted bg-soot px-3 py-1 rounded-full">
                     {group.label}
                   </span>
                 </div>
@@ -136,17 +136,17 @@ export function GlobalChat() {
                       <div
                         className={`max-w-[75%] rounded-2xl px-3.5 py-2 ${
                           isMine
-                            ? "bg-emerald-700 text-white rounded-br-sm"
-                            : "bg-zinc-800 text-zinc-100 rounded-bl-sm"
+                            ? "bg-paper text-ink rounded-br-sm"
+                            : "bg-soot text-paper rounded-bl-sm"
                         }`}
                       >
                         {!isMine && (
-                          <p className="text-xs font-semibold text-sky-300 mb-0.5">{m.name}</p>
+                          <p className="text-xs font-semibold text-lime mb-0.5">{m.name}</p>
                         )}
                         <p className="text-sm break-words whitespace-pre-wrap">{m.text}</p>
                         <p
                           className={`text-[10px] mt-1 text-right ${
-                            isMine ? "text-emerald-50" : "text-zinc-400"
+                            isMine ? "text-ink/70" : "text-muted"
                           }`}
                         >
                           {m.date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
@@ -159,17 +159,17 @@ export function GlobalChat() {
             ))}
           </div>
 
-          <form onSubmit={sendMessage} className="flex items-center gap-2 border-t border-zinc-800 p-3">
+          <form onSubmit={sendMessage} className="flex items-center gap-2 border-t border-line p-3">
             <input
               aria-label="Tulis pesan"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder="Tulis pesan..."
-              className="flex-1 rounded-full bg-zinc-900 border border-zinc-800 px-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-sky-500"
+              className="flex-1 rounded-full bg-soot border border-line px-4 py-2.5 text-sm text-paper placeholder-muted focus:outline-none focus:border-lime"
             />
             <button
               type="submit"
-              className="rounded-full bg-emerald-500 text-zinc-950 p-2.5 hover:bg-emerald-400 transition-colors"
+              className="rounded-full bg-lime text-ink p-2.5 hover:bg-paper transition-colors"
               aria-label="Kirim"
             >
               <Send size={16} />

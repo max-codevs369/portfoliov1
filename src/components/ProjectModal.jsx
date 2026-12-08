@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { X, ExternalLink, Github, Check, Lock, Server, User } from "lucide-react";
+import { X, ArrowUpRight, Github, Lock } from "lucide-react";
 import { ProjectShot } from "./ProjectCard";
 
 export function ProjectModal({ project, onClose }) {
@@ -44,81 +44,51 @@ export function ProjectModal({ project, onClose }) {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6">
-      <div ref={backdrop} className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
+      <div ref={backdrop} className="absolute inset-0 bg-ink/85 backdrop-blur-sm" onClick={onClose} />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-title"
-        className="relative max-h-[92svh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-t-2xl border border-zinc-800 bg-zinc-950 shadow-2xl sm:rounded-2xl"
+        className="relative max-h-[94svh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-t-[28px] border border-line bg-coal shadow-2xl sm:rounded-[28px]"
         style={{ "--accent": project.accent }}
       >
-        <div className="relative aspect-[16/8] overflow-hidden border-b border-zinc-800">
+        <div className="relative aspect-[16/9] overflow-hidden">
           <ProjectShot project={project} sizes="(min-width: 768px) 768px, 100vw" eager />
-          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/75 to-zinc-950/10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-coal via-coal/40 to-transparent" />
           <button
             ref={closeBtn}
             type="button"
             onClick={onClose}
-            className="absolute right-3 top-3 rounded-full border border-white/10 bg-black/60 p-2 text-zinc-100 backdrop-blur hover:bg-black/80"
+            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-paper text-ink transition-transform hover:rotate-90"
             aria-label="Tutup detail proyek"
           >
-            <X size={18} />
+            <X size={20} />
           </button>
-          <div className="absolute inset-x-6 bottom-5">
-            <p className="font-mono text-xs" style={{ color: project.accent }}>
+        </div>
+
+        <div className="-mt-16 space-y-9 px-6 pb-8 sm:px-10 sm:pb-10">
+          <div data-modal-item className="relative">
+            <p className="text-sm font-semibold" style={{ color: project.accent }}>
               {project.tagline}
             </p>
-            <h2 id="project-title" className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h2 id="project-title" className="mt-1 text-5xl font-black tracking-[-0.05em] sm:text-6xl">
               {project.title}
             </h2>
           </div>
-        </div>
 
-        <div className="space-y-8 p-6 sm:p-8">
-          <div data-modal-item className="flex flex-wrap gap-3">
-            <a
-              href={project.site}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-zinc-950 transition hover:brightness-110"
-              style={{ background: project.accent }}
-            >
-              Buka website <ExternalLink size={15} aria-hidden="true" />
-            </a>
-            {project.repo ? (
-              <a
-                href={project.repo}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-4 py-2.5 text-sm font-semibold text-zinc-100 transition hover:border-zinc-400"
-              >
-                <Github size={15} aria-hidden="true" /> Source code
-              </a>
-            ) : (
-              <span className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 px-4 py-2.5 text-sm text-zinc-400">
-                <Lock size={14} aria-hidden="true" /> Repository privat
-              </span>
-            )}
-          </div>
-          {project.membersOnly && (
-            <p data-modal-item className="-mt-5 text-xs text-zinc-400">
-              Aplikasi ini hanya bisa dipakai oleh anggota kelas yang masuk lewat website Mibers Duo Anam.
-            </p>
-          )}
-
-          <div data-modal-item className="space-y-4 leading-relaxed text-zinc-300">
+          <div data-modal-item className="space-y-4 text-lg leading-relaxed text-paper/90">
             {project.overview.map((p) => (
               <p key={p.slice(0, 24)}>{p}</p>
             ))}
           </div>
 
           <div data-modal-item>
-            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">Fitur utama</h3>
-            <ul className="grid gap-2.5 sm:grid-cols-2">
+            <h3 className="mb-4 text-sm font-bold text-muted">Yang bisa dilakukan</h3>
+            <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
               {project.features.map((f) => (
-                <li key={f} className="flex gap-2.5 text-sm text-zinc-200">
-                  <Check size={16} className="mt-0.5 shrink-0" style={{ color: project.accent }} aria-hidden="true" />
+                <li key={f} className="flex gap-3 leading-snug text-paper">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: project.accent }} aria-hidden="true" />
                   {f}
                 </li>
               ))}
@@ -126,40 +96,40 @@ export function ProjectModal({ project, onClose }) {
           </div>
 
           <div data-modal-item>
-            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">Tantangan & solusi</h3>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {project.challenges.map((c) => (
-                <div key={c.title} className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
-                  <p className="text-sm font-semibold text-zinc-100">{c.title}</p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{c.text}</p>
-                </div>
+            <h3 className="mb-4 text-sm font-bold text-muted">Dibangun dengan</h3>
+            <ul className="flex flex-wrap gap-2">
+              {project.stack.map((t) => (
+                <li key={t} className="rounded-full bg-soot px-3.5 py-1.5 text-sm font-medium text-paper">
+                  {t}
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
 
-          <div data-modal-item className="grid gap-6 border-t border-zinc-800 pt-6 sm:grid-cols-[1fr_auto]">
-            <div>
-              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-zinc-400">Teknologi</h3>
-              <ul className="flex flex-wrap gap-2">
-                {project.stack.map((t) => (
-                  <li key={t} className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 font-mono text-xs text-zinc-200">
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <dl className="space-y-2 text-sm">
-              <div className="flex items-center gap-2 text-zinc-400">
-                <User size={14} aria-hidden="true" />
-                <dt className="sr-only">Peran</dt>
-                <dd className="text-zinc-200">{project.role}</dd>
-              </div>
-              <div className="flex items-center gap-2 text-zinc-400">
-                <Server size={14} aria-hidden="true" />
-                <dt className="sr-only">Hosting</dt>
-                <dd className="text-zinc-200">{project.hosting}</dd>
-              </div>
-            </dl>
+          <div data-modal-item className="flex flex-wrap items-center gap-3 border-t border-line pt-7">
+            <a
+              href={project.site}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-paper px-5 py-3 text-sm font-bold text-ink transition-colors hover:bg-lime"
+            >
+              Coba aplikasinya <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+            {project.repo ? (
+              <a
+                href={project.repo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-3 text-sm font-bold text-paper transition-colors hover:border-paper"
+              >
+                <Github size={16} aria-hidden="true" /> Lihat kodenya
+              </a>
+            ) : (
+              <span className="inline-flex items-center gap-2 px-2 text-sm text-muted">
+                <Lock size={14} aria-hidden="true" /> Kode sumbernya privat
+              </span>
+            )}
+            {project.membersOnly && <p className="w-full text-sm text-muted">Khusus anggota kelas, masuknya lewat website Mibers Duo Anam.</p>}
           </div>
         </div>
       </div>

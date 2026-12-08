@@ -1,27 +1,22 @@
-import { Briefcase, GraduationCap } from "lucide-react";
 import { JOURNEY } from "../data/content";
 
 export function JourneyTimeline() {
   return (
     <ol className="relative">
-      <span className="absolute left-[21px] top-2 bottom-2 w-px bg-zinc-800" aria-hidden="true" />
-      <span className="draw-line absolute left-[21px] top-2 bottom-2 w-px origin-top bg-gradient-to-b from-sky-400 via-amber-300 to-emerald-400" aria-hidden="true" />
-      {JOURNEY.map((j, i) => {
-        const Icon = j.kind === "work" ? Briefcase : GraduationCap;
-        return (
-          <li key={j.title} data-reveal className={`relative flex gap-5 ${i < JOURNEY.length - 1 ? "pb-10" : ""}`}>
-            <div className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-zinc-700 bg-ink">
-              <Icon size={18} className={j.kind === "work" ? "text-amber-300" : "text-sky-400"} aria-hidden="true" />
-            </div>
-            <div className="min-w-0 flex-1 pt-1.5">
-              <p className="mb-1.5 font-mono text-xs text-amber-300">{j.period}</p>
-              <h4 className="font-medium leading-snug text-zinc-100">{j.title}</h4>
-              <p className="mt-0.5 mb-2.5 text-sm text-zinc-400">{j.place}</p>
-              <p className="max-w-md text-sm leading-relaxed text-zinc-400">{j.desc}</p>
-            </div>
-          </li>
-        );
-      })}
+      <span className="absolute bottom-3 left-[7px] top-3 w-[2px] bg-line" aria-hidden="true" />
+      <span className="draw-line absolute bottom-3 left-[7px] top-3 w-[2px] origin-top bg-flame" aria-hidden="true" />
+      {JOURNEY.map((j, i) => (
+        <li key={j.title} data-reveal className={`relative pl-10 ${i < JOURNEY.length - 1 ? "pb-12" : ""}`}>
+          <span
+            className={`absolute left-0 top-1.5 h-4 w-4 rounded-full border-[3px] border-ink ${j.kind === "work" ? "bg-lime" : "bg-flame"}`}
+            aria-hidden="true"
+          />
+          <p className="text-sm font-semibold text-muted">{j.period}</p>
+          <h3 className="mt-1 text-xl font-bold tracking-tight">{j.title}</h3>
+          <p className="text-sm font-medium text-flame">{j.place}</p>
+          <p className="mt-3 max-w-md leading-relaxed text-muted">{j.desc}</p>
+        </li>
+      ))}
     </ol>
   );
 }

@@ -1,29 +1,32 @@
 import { TECH_STACK } from "../data/content";
-import { BrandIcon } from "./BrandIcon";
 
-function Row({ hidden }) {
+function Band({ items, className, reverse = false, hiddenCopy = false }) {
   return (
-    <ul className="flex shrink-0 items-center gap-3 pr-3" aria-hidden={hidden || undefined}>
-      {TECH_STACK.map((t) => (
-        <li key={t.name} data-wobble className="flex cursor-default items-center gap-2.5 rounded-xl border border-zinc-800 bg-zinc-900/60 px-4 py-2.5 transition-colors hover:border-zinc-600 hover:bg-zinc-900">
-          <BrandIcon name={t.name} size={20} />
-          <span className="whitespace-nowrap text-sm text-zinc-300">{t.name}</span>
-        </li>
-      ))}
-    </ul>
+    <div className={`marquee relative overflow-hidden py-4 ${className}`}>
+      <div className="marquee-track flex w-max" style={{ animationDirection: reverse ? "reverse" : "normal" }}>
+        {[0, 1].map((copy) => (
+          <ul key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1 || hiddenCopy || undefined}>
+            {items.map((t) => (
+              <li key={t} className="flex items-center whitespace-nowrap text-2xl font-black uppercase tracking-[-0.03em] sm:text-3xl">
+                <span data-wobble className="inline-block px-5">{t}</span>
+                <span aria-hidden="true">✱</span>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
   );
 }
 
 export function TechMarquee() {
+  const names = TECH_STACK.map((t) => t.name);
+  const half = Math.ceil(names.length / 2);
   return (
-    <div className="marquee relative overflow-hidden border-y border-zinc-900 bg-zinc-950/70 py-5">
-      <p className="sr-only">Teknologi yang saya pakai</p>
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-ink to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-ink to-transparent" />
-      <div className="marquee-track flex w-max">
-        <Row />
-        <Row hidden />
-      </div>
+    <div className="relative z-10 -my-6 overflow-hidden py-10">
+      <p className="sr-only">Teknologi yang saya pakai: {names.join(", ")}</p>
+      <Band items={names.slice(0, half)} className="-rotate-2 bg-flame text-ink" hiddenCopy />
+      <Band items={names.slice(half)} className="-mt-3 rotate-[1.5deg] bg-lime text-ink" reverse hiddenCopy />
     </div>
   );
 }

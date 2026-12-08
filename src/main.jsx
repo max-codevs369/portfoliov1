@@ -10,9 +10,5 @@ const app = (
   </StrictMode>
 );
 
-if (root.hasChildNodes()) {
-  hydrateRoot(root, app);
-} else {
-  createRoot(root).render(app);
-  import("./data/icons.sprite.js").then(({ spriteMarkup }) => document.body.insertAdjacentHTML("afterbegin", spriteMarkup()));
-}
+if (root.hasChildNodes()) hydrateRoot(root, app);
+else createRoot(root).render(app);

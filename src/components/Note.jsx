@@ -21,7 +21,7 @@ export function HandArrow({ dir = "down", className = "", hero = false }) {
 
 export function Note({ children, className = "", rotate = -4 }) {
   return (
-    <span className={`font-hand text-xl leading-none text-amber-200 ${className}`} style={{ rotate: `${rotate}deg` }}>
+    <span className={`font-hand text-xl leading-none text-lime ${className}`} style={{ rotate: `${rotate}deg` }}>
       {children}
     </span>
   );

@@ -1,4 +1,4 @@
-const SECTIONS = ["about", "divider", "skills", "projects", "contact", "chat", "footer"];
+const SECTIONS = ["about", "divider", "skills", "projects", "certificates", "contact", "chat", "footer"];
 const seen = new Set();
 let release;
 

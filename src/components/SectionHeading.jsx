@@ -1,14 +1,15 @@
-export function SectionHeading({ index, label, title, children, align = "left" }) {
+export function SectionHeading({ label, title, children, className = "" }) {
   return (
-    <div className={`mb-12 ${align === "center" ? "text-center mx-auto max-w-2xl" : "max-w-2xl"}`}>
-      <p className="font-mono text-sm text-sky-400 mb-3">
-        <span className="text-zinc-400">{index} /</span> <span data-scramble>{label}</span>
+    <div className={`mb-14 max-w-3xl ${className}`}>
+      <p data-reveal className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-flame">
+        <span className="h-1.5 w-1.5 rounded-full bg-flame" />
+        {label}
       </p>
-      <h2 data-reveal className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.1]">
+      <h2 data-reveal className="text-[clamp(2.4rem,6vw,4.5rem)] font-black leading-[0.95] tracking-[-0.045em]">
         {title}
       </h2>
       {children && (
-        <p data-reveal className="mt-4 text-zinc-400 leading-relaxed">
+        <p data-reveal className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
           {children}
         </p>
       )}

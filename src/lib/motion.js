@@ -1,4 +1,4 @@
-import { animate, createAnimatable, createScope, onScroll, scrambleText, splitText, stagger, utils } from "animejs";
+import { animate, createAnimatable, createScope, onScroll, splitText, stagger, utils } from "animejs";
 import { interactions } from "./interact";
 
 const $ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -9,6 +9,14 @@ function heroParallax() {
   each("[data-depth]", (el) => {
     animate(el, {
       y: Number(el.dataset.depth) * 320,
+      ease: "linear",
+      autoplay: onScroll({ target: "#home", enter: "top top", leave: "top bottom", sync: true }),
+    });
+  });
+
+  each("[data-drift]", (el) => {
+    animate(el, {
+      x: Number(el.dataset.drift),
       ease: "linear",
       autoplay: onScroll({ target: "#home", enter: "top top", leave: "top bottom", sync: true }),
     });
@@ -93,21 +101,13 @@ function reveals() {
       autoplay: onScroll({ target: el, enter: "bottom-=40 top", repeat: false }),
     });
   });
-
-  each("[data-scramble]", (el) => {
-    animate(el, {
-      innerHTML: scrambleText({ chars: "01<>/{}#$_" }),
-      duration: 1000,
-      autoplay: onScroll({ target: el, enter: "bottom-=40 top", repeat: false }),
-    });
-  });
 }
 
 function words() {
   each("[data-words]", (el) => {
     const split = splitText(el, { words: true });
     animate(split.words, {
-      color: ["#a1a1aa", "#fafafa"],
+      color: ["#5c5650", "#f4efe6"],
       delay: stagger(30),
       ease: "linear",
       autoplay: onScroll({ target: el, enter: "bottom-=10% top", leave: "center+=10% top", sync: 0.4 }),
@@ -166,6 +166,18 @@ function projects(cleanups) {
       autoplay: onScroll({ target: img.parentElement, sync: true }),
     });
   });
+
+  if (matchMedia("(min-width: 1024px)").matches) {
+    const items = $("[data-stack-item]");
+    items.slice(0, -1).forEach((item, i) => {
+      queue.push(() => {
+        const next = items[i + 1];
+        const trigger = () => onScroll({ target: next, enter: "bottom top", leave: "top+=120 top", sync: true });
+        animate(item.querySelector("[data-stack]"), { scale: [1, 0.9], y: [0, -24], ease: "linear", autoplay: trigger() });
+        animate(item.querySelector(".stack-dim"), { opacity: [0, 0.65], ease: "linear", autoplay: trigger() });
+      });
+    });
+  }
 
   interactions(cleanups).forEach((job) => queue.push(job));
 }
