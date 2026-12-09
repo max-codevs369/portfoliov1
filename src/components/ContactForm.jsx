@@ -3,16 +3,20 @@ import { ArrowUpRight, Check, RotateCcw, Send } from "lucide-react";
 import { WHATSAPP_NUMBER } from "../data/content";
 
 const field =
-  "w-full rounded-2xl border-2 border-ink/10 bg-white/60 px-4 py-3 text-base text-ink placeholder-ink/45 transition focus:border-ink focus:bg-white focus:outline-none";
+  "w-full rounded-2xl border-2 border-ink/10 aria-[invalid=true]:border-[#b3261e] bg-white/60 px-4 py-3 text-base text-ink placeholder-ink/45 transition focus:border-ink focus:bg-white focus:outline-none";
 
 export function ContactForm() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
+  const [fields, setFields] = useState({});
   const plane = useRef(null);
   const honey = useRef(null);
 
-  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+  const set = (key) => (e) => {
+    setForm({ ...form, [key]: e.target.value });
+    if (fields[key]) setFields({ ...fields, [key]: undefined });
+  };
 
   const fly = async () => {
     if (!plane.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -33,19 +37,30 @@ export function ContactForm() {
     if (status === "sending") return;
     setStatus("sending");
     setError("");
+    setFields({});
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ ...form, website: honey.current?.value || "" }),
+        signal: AbortSignal.timeout(20000),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) throw new Error(data.error || "Pesannya belum terkirim.");
+      if (data.fields) setFields(data.fields);
+      if (!res.ok || !data.ok) {
+        const reason =
+          data.code === "activation"
+            ? "Kotak masuk saya lagi belum bisa nerima pesan dari form ini."
+            : data.code === "delivery"
+              ? "Server emailnya lagi lambat banget."
+              : data.error || "Pesannya belum terkirim.";
+        throw new Error(reason);
+      }
       await fly();
       setStatus("sent");
       setForm({ name: "", email: "", message: "" });
     } catch (err) {
-      setError(err.message);
+      setError(err.name === "TimeoutError" ? "Kirimnya kelamaan, sinyalnya mungkin lagi jelek." : err.message);
       setStatus("error");
     }
   };
@@ -76,17 +91,18 @@ export function ContactForm() {
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="cf-name" className="mb-2 block text-sm font-bold">Nama</label>
-          <input id="cf-name" required maxLength={80} autoComplete="name" value={form.name} onChange={set("name")} placeholder="Nama kamu" className={field} />
+          <input id="cf-name" aria-invalid={Boolean(fields.name)} required maxLength={80} autoComplete="name" value={form.name} onChange={set("name")} placeholder="Nama kamu" className={field} />
         </div>
         <div>
           <label htmlFor="cf-email" className="mb-2 block text-sm font-bold">Email</label>
-          <input id="cf-email" type="email" required maxLength={120} autoComplete="email" value={form.email} onChange={set("email")} placeholder="kamu@email.com" className={field} />
+          <input id="cf-email" aria-invalid={Boolean(fields.email)} type="email" required maxLength={120} autoComplete="email" value={form.email} onChange={set("email")} placeholder="kamu@email.com" className={field} />
         </div>
       </div>
       <div>
         <label htmlFor="cf-message" className="mb-2 block text-sm font-bold">Pesan</label>
         <textarea
           id="cf-message"
+          aria-invalid={Boolean(fields.message)}
           required
           minLength={10}
           maxLength={3000}
@@ -124,9 +140,22 @@ export function ContactForm() {
         </a>
       </div>
 
-      <p className={`text-sm ${status === "error" ? "font-semibold text-[#b3261e]" : "text-ink/65"}`} role={status === "error" ? "alert" : undefined}>
-        {status === "error" ? `${error} Coba lagi sebentar, atau lewat WhatsApp dulu ya.` : "Pesannya langsung masuk ke email saya, kok."}
-      </p>
+      {status === "error" ? (
+        <div role="alert" className="rounded-2xl bg-ink/[0.06] p-4 text-sm">
+          <p className="font-bold text-[#b3261e]">{error}</p>
+          <p className="mt-1 text-ink/75">Biar pesanmu nggak hilang, kirim lewat WhatsApp aja. Isinya udah saya siapin.</p>
+          <a
+            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 font-bold text-paper transition-colors hover:bg-iris hover:text-ink"
+          >
+            Kirim lewat WhatsApp <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </div>
+      ) : (
+        <p className="text-sm text-ink/65">Pesannya langsung masuk ke email saya, kok.</p>
+      )}
     </form>
   );
 }

@@ -170,7 +170,7 @@ export function LanyardCard({ className = "" }) {
   const flip = () => setFlipped((f) => !f);
 
   return (
-    <div ref={stage} className={`lanyard-stage ${className}`}>
+    <div ref={stage} data-depth="0.28" className={`lanyard-stage ${className}`}>
       <div ref={pivot} className="rig-swing absolute left-1/2 top-0 z-30 h-0 w-0">
         <button
           type="button"

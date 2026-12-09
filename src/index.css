@@ -231,7 +231,7 @@
 }
 
 .modal-backdrop {
-  animation: modal-fade 0.4s ease both;
+  animation: modal-fade 0.22s ease-out both;
 }
 .modal-panel {
   animation: modal-fade 0.3s ease both;
@@ -281,6 +281,7 @@
 }
 @keyframes pop-in {
   from { opacity: 0; transform: translateY(40px) scale(0.96); }
+  30% { opacity: 1; }
 }
 @keyframes pop-out {
   to { opacity: 0; transform: translateY(24px) scale(0.97); }
@@ -292,13 +293,14 @@
   from { opacity: 0; transform: translateY(18px); }
 }
 
-.outline-ink {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--color-ink);
-}
-
 .marquee [data-wobble]:hover {
   background: var(--color-ink);
   color: var(--band-c);
   -webkit-text-stroke-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-in {
+    animation: item-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }

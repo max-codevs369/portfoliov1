@@ -61,7 +61,7 @@ export function Certificates() {
 
         <div className="grid items-center gap-14 lg:grid-cols-[1.25fr_1fr]">
           <div data-reveal className="relative px-2 pt-4 sm:px-6">
-            <div className="[perspective:1400px]">
+            <div data-sway className="[perspective:1400px]">
               <button
                 type="button"
                 data-tilt

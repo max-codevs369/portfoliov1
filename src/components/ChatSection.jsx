@@ -6,7 +6,7 @@ const GlobalChat = lazy(() => import("./GlobalChat").then((m) => ({ default: m.G
 
 function Placeholder({ onLoad }) {
   return (
-    <div className="flex h-[30rem] flex-col items-center justify-center gap-4 rounded-[26px] border border-line bg-coal p-6 text-center">
+    <div className="flex h-[34.5rem] flex-col items-center justify-center gap-4 rounded-[26px] border border-line bg-coal p-6 text-center">
       <MessageCircle size={28} className="text-iris" aria-hidden="true" />
       <p className="max-w-xs text-sm text-muted">Chatnya baru dimuat pas kamu sampai sini, biar halamannya nggak berat.</p>
       <button
@@ -55,7 +55,7 @@ export function ChatSection() {
       className="cv scroll-mt-16 px-5 py-28 sm:px-8 sm:py-36"
     >
       <div className="mx-auto max-w-3xl">
-        <SectionHeading label="Ruang ngobrol" title="Tinggalin jejak di sini.">
+        <SectionHeading label="Ruang ngobrol" title="Mampir, terus sapa.">
           Siapa pun yang mampir boleh nulis di sini. Pesannya nggak hilang, jadi yang datang belakangan bisa ikut baca.
         </SectionHeading>
         <div data-reveal>

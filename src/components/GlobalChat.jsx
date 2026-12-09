@@ -1,178 +1,282 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { db } from "../firebase";
-import {
-  collection,
-  addDoc,
-  query,
-  orderBy,
-  limit,
-  onSnapshot,
-  serverTimestamp,
-  Timestamp,
-} from "firebase/firestore";
-import { MessageCircle, Send } from "lucide-react";
+import { collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp, Timestamp } from "firebase/firestore";
+import { ArrowDown, Pencil, Send } from "lucide-react";
 import { getOrCreateDeviceId, groupByDate, USERNAME_KEY } from "../utils/helpers";
+
+const MAX = 300;
+const QUICK = ["halo! 👋", "salam kenal", "webnya keren", "semangat kuliahnya!"];
+const HUES = ["#9b87ff", "#dcf763", "#7dd3c0", "#f472b6", "#93c5fd", "#facc15", "#fda4af"];
+
+const hue = (key = "") => HUES[[...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % HUES.length];
+const initials = (name = "?") =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase() || "?";
+
+function ago(date, now) {
+  const s = Math.max(0, Math.round((now - date) / 1000));
+  if (s < 45) return "baru aja";
+  if (s < 3600) return `${Math.round(s / 60)} mnt lalu`;
+  return date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+}
+
+let tempSeq = 0;
+const makeTemp = (text, name, deviceId) => ({ id: `tmp-${++tempSeq}`, text, name, deviceId, date: new Date(), pending: true });
+
+function Avatar({ name, id, size = "h-8 w-8 text-[11px]" }) {
+  return (
+    <span className={`flex shrink-0 items-center justify-center rounded-full font-black text-ink ${size}`} style={{ background: hue(id || name) }} aria-hidden="true">
+      {initials(name)}
+    </span>
+  );
+}
 
 export function GlobalChat() {
   const [deviceId] = useState(getOrCreateDeviceId);
   const [username, setUsername] = useState(() => localStorage.getItem(USERNAME_KEY) || "");
   const [nameConfirmed, setNameConfirmed] = useState(() => Boolean(localStorage.getItem(USERNAME_KEY)));
   const [messages, setMessages] = useState([]);
+  const [pending, setPending] = useState([]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
+  const [atBottom, setAtBottom] = useState(true);
+  const [unread, setUnread] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
   const listRef = useRef(null);
+  const seen = useRef(0);
 
   useEffect(() => {
     const q = query(collection(db, "messages"), orderBy("createdAt", "desc"), limit(150));
-    const unsub = onSnapshot(
+    return onSnapshot(
       q,
       (snapshot) => {
         const list = snapshot.docs.reverse().map((doc) => {
           const data = doc.data();
-          const date =
-            data.createdAt instanceof Timestamp ? data.createdAt.toDate() : new Date();
+          const date = data.createdAt instanceof Timestamp ? data.createdAt.toDate() : new Date();
           return { id: doc.id, ...data, date };
         });
         setMessages(list);
+        setPending((p) => p.filter((m) => !list.some((x) => x.deviceId === m.deviceId && x.text === m.text)));
         setLoading(false);
       },
-      () => setLoading(false)
+      () => setLoading(false),
     );
-    return () => unsub();
   }, []);
 
   useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(t);
+  }, []);
+
+  const all = useMemo(() => [...messages, ...pending], [messages, pending]);
+
+  useEffect(() => {
     const el = listRef.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    if (!el) return;
+    const fresh = all.length - seen.current;
+    seen.current = all.length;
+    const mine = all[all.length - 1]?.deviceId === deviceId;
+    const follow = atBottom || mine;
+    if (follow) el.scrollTo({ top: el.scrollHeight, behavior: fresh > 5 ? "auto" : "smooth" });
+    const raf = requestAnimationFrame(() => setUnread((u) => (follow ? 0 : u + Math.max(0, fresh))));
+    return () => cancelAnimationFrame(raf);
+  }, [all, atBottom, deviceId]);
+
+  const people = useMemo(() => {
+    const map = new Map();
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const m = messages[i];
+      if (!map.has(m.deviceId)) map.set(m.deviceId, m.name);
+    }
+    return [...map.entries()];
   }, [messages]);
 
-  const confirmName = () => {
-    const name = username.trim();
+  const confirmName = (e) => {
+    e?.preventDefault();
+    const name = username.trim().slice(0, 30);
     if (!name) return;
+    setUsername(name);
     setNameConfirmed(true);
     localStorage.setItem(USERNAME_KEY, name);
   };
 
-  const sendMessage = async (e) => {
-    e.preventDefault();
-    const text = draft.trim();
+  const send = async (raw) => {
+    const text = raw.trim().slice(0, MAX);
     if (!text) return;
-    setDraft("");
-
+    const name = username.trim() || "Anonim";
+    const temp = makeTemp(text, name, deviceId);
+    setPending((p) => [...p, temp]);
     try {
-      await addDoc(collection(db, "messages"), {
-        text,
-        name: username.trim() || "Anonim",
-        deviceId,
-        createdAt: serverTimestamp(),
-      });
+      await addDoc(collection(db, "messages"), { text, name, deviceId, createdAt: serverTimestamp() });
     } catch {
+      setPending((p) => p.filter((m) => m.id !== temp.id));
       setDraft(text);
     }
   };
 
-  const grouped = groupByDate(messages);
+  const submit = (e) => {
+    e.preventDefault();
+    const text = draft;
+    setDraft("");
+    send(text);
+  };
+
+  const onScroll = () => {
+    const el = listRef.current;
+    const bottom = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+    setAtBottom(bottom);
+    if (bottom) setUnread(0);
+  };
+
+  const jump = () => listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
+
+  const grouped = groupByDate(all);
 
   return (
-    <div className="rounded-[26px] border border-line bg-coal overflow-hidden">
-      <div className="flex items-center gap-2 border-b border-line px-5 py-3.5">
-        <MessageCircle size={16} className="text-iris" />
-        <span className="text-sm font-medium text-paper">Chat Global</span>
-        <span className="ml-auto text-[11px] text-muted hidden sm:inline">
-          realtime &middot; tersimpan permanen
-        </span>
+    <div className="overflow-hidden rounded-[28px] border border-line bg-coal">
+      <div className="flex items-center gap-3 border-b border-line px-5 py-3.5">
+        <div className="flex -space-x-2">
+          {people.slice(0, 4).map(([id, name]) => (
+            <span key={id} className="rounded-full ring-2 ring-coal">
+              <Avatar name={name} id={id} size="h-7 w-7 text-[10px]" />
+            </span>
+          ))}
+        </div>
+        <div className="min-w-0">
+          <p className="text-sm font-bold text-paper">Ruang ngobrol</p>
+          <p className="truncate text-xs text-muted">
+            <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-lime align-middle" />
+            {people.length ? `${people.length} orang udah mampir` : "nyambung realtime"}
+          </p>
+        </div>
+        {nameConfirmed && (
+          <button
+            type="button"
+            onClick={() => setNameConfirmed(false)}
+            className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:border-paper hover:text-paper"
+          >
+            <Pencil size={12} aria-hidden="true" /> {username}
+          </button>
+        )}
       </div>
 
       {!nameConfirmed ? (
-        <div className="p-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-          <input
-            aria-label="Nama panggilan"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="Masukkan nama panggilanmu"
-            className="flex-1 rounded-md bg-soot border border-line px-3.5 py-2.5 text-sm text-paper placeholder-muted focus:outline-none focus:border-lime"
-            onKeyDown={(e) => e.key === "Enter" && confirmName()}
-          />
-          <button
-            onClick={confirmName}
-            className="rounded-md bg-iris text-ink text-sm font-medium px-5 py-2.5 hover:bg-lime transition-colors"
-          >
-            Masuk ke chat
-          </button>
-        </div>
+        <form onSubmit={confirmName} className="flex h-[28rem] flex-col items-center justify-center gap-5 p-6 text-center">
+          <Avatar name={username || "?"} id={deviceId} size="h-16 w-16 text-xl" />
+          <div>
+            <p className="text-lg font-bold">Mau dipanggil siapa?</p>
+            <p className="mt-1 text-sm text-muted">Namanya bakal muncul di samping pesanmu.</p>
+          </div>
+          <div className="flex w-full max-w-sm gap-2">
+            <input
+              aria-label="Nama panggilan"
+              value={username}
+              maxLength={30}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="Nama panggilan"
+              className="min-w-0 flex-1 rounded-full border border-line bg-soot px-4 py-2.5 text-sm text-paper placeholder-muted focus:border-lime focus:outline-none"
+            />
+            <button type="submit" className="rounded-full bg-iris px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-lime">
+              Masuk
+            </button>
+          </div>
+        </form>
       ) : (
         <>
-          <div
-            ref={listRef}
-            role="log"
-            aria-label="Pesan chat global"
-            tabIndex={0}
-            className="h-96 overflow-y-auto overscroll-contain px-4 py-4 space-y-1"
-            style={{
-              backgroundImage:
-                "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.03) 1px, transparent 0)",
-              backgroundSize: "20px 20px",
-            }}
-          >
-            {loading && <p className="text-sm text-muted text-center">Memuat percakapan...</p>}
-            {!loading && messages.length === 0 && (
-              <p className="text-sm text-muted text-center">
-                Belum ada pesan. Jadilah yang pertama menyapa!
-              </p>
-            )}
+          <div className="relative">
+            <div
+              ref={listRef}
+              onScroll={onScroll}
+              role="log"
+              aria-label="Pesan chat"
+              tabIndex={0}
+              className="h-[24rem] overflow-y-auto overscroll-contain px-4 py-4"
+            >
+              {loading && <p className="pt-10 text-center text-sm text-muted">Lagi ngambil obrolan...</p>}
+              {!loading && all.length === 0 && <p className="pt-10 text-center text-sm text-muted">Masih sepi. Sapa duluan, yuk!</p>}
 
-            {grouped.map((group) => (
-              <div key={group.label}>
-                <div className="flex justify-center my-3">
-                  <span className="text-[11px] font-medium text-muted bg-soot px-3 py-1 rounded-full">
-                    {group.label}
-                  </span>
-                </div>
-
-                {group.items.map((m) => {
-                  const isMine = m.deviceId === deviceId;
-                  return (
-                    <div key={m.id} className={`flex mb-1.5 ${isMine ? "justify-end" : "justify-start"}`}>
-                      <div
-                        className={`max-w-[75%] rounded-2xl px-3.5 py-2 ${
-                          isMine
-                            ? "bg-paper text-ink rounded-br-sm"
-                            : "bg-soot text-paper rounded-bl-sm"
-                        }`}
-                      >
-                        {!isMine && (
-                          <p className="text-xs font-semibold text-lime mb-0.5">{m.name}</p>
-                        )}
-                        <p className="text-sm break-words whitespace-pre-wrap">{m.text}</p>
-                        <p
-                          className={`text-[10px] mt-1 text-right ${
-                            isMine ? "text-ink/70" : "text-muted"
-                          }`}
-                        >
-                          {m.date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
-                        </p>
+              {grouped.map((group) => (
+                <div key={group.label}>
+                  <div className="my-3 flex justify-center">
+                    <span className="rounded-full bg-soot px-3 py-1 text-[11px] font-semibold text-muted">{group.label}</span>
+                  </div>
+                  {group.items.map((m, i) => {
+                    const mine = m.deviceId === deviceId;
+                    const prev = group.items[i - 1];
+                    const next = group.items[i + 1];
+                    const first = !prev || prev.deviceId !== m.deviceId;
+                    const lastOfRun = !next || next.deviceId !== m.deviceId;
+                    return (
+                      <div key={m.id} className={`chat-in flex items-end gap-2 ${mine ? "justify-end" : "justify-start"} ${first ? "mt-3" : "mt-1"}`}>
+                        {!mine && (lastOfRun ? <Avatar name={m.name} id={m.deviceId} /> : <span className="w-8 shrink-0" />)}
+                        <div className={`max-w-[78%] ${mine ? "items-end" : "items-start"} flex flex-col`}>
+                          {!mine && first && <span className="mb-1 ml-1 text-xs font-bold" style={{ color: hue(m.deviceId || m.name) }}>{m.name}</span>}
+                          <div
+                            className={`rounded-[20px] px-3.5 py-2 text-[15px] leading-snug ${
+                              mine ? `bg-iris text-ink ${lastOfRun ? "rounded-br-md" : ""}` : `bg-soot text-paper ${lastOfRun ? "rounded-bl-md" : ""}`
+                            } ${m.pending ? "opacity-60" : ""}`}
+                          >
+                            <p className="whitespace-pre-wrap break-words">{m.text}</p>
+                          </div>
+                          {lastOfRun && (
+                            <span className="mx-1 mt-1 text-[11px] text-muted">{m.pending ? "ngirim..." : ago(m.date, now)}</span>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+            {!atBottom && (
+              <button
+                type="button"
+                onClick={jump}
+                className="chat-in absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-paper px-3.5 py-1.5 text-xs font-bold text-ink shadow-lg"
+              >
+                <ArrowDown size={13} aria-hidden="true" /> {unread > 0 ? `${unread} pesan baru` : "ke bawah"}
+              </button>
+            )}
           </div>
 
-          <form onSubmit={sendMessage} className="flex items-center gap-2 border-t border-line p-3">
-            <input
-              aria-label="Tulis pesan"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              placeholder="Tulis pesan..."
-              className="flex-1 rounded-full bg-soot border border-line px-4 py-2.5 text-sm text-paper placeholder-muted focus:outline-none focus:border-lime"
-            />
+          <div className="flex gap-2 overflow-x-auto border-t border-line px-3 pt-3 [scrollbar-width:none]">
+            {QUICK.map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => send(q)}
+                className="shrink-0 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-paper transition-colors hover:border-lime hover:text-lime"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+          <form onSubmit={submit} className="flex items-center gap-2 p-3">
+            <div className="relative min-w-0 flex-1">
+              <input
+                aria-label="Tulis pesan"
+                value={draft}
+                maxLength={MAX}
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder="Tulis sesuatu..."
+                className="w-full rounded-full border border-line bg-soot py-2.5 pl-4 pr-14 text-sm text-paper placeholder-muted focus:border-lime focus:outline-none"
+              />
+              {draft.length > MAX * 0.7 && (
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[11px] tabular-nums text-muted">{MAX - draft.length}</span>
+              )}
+            </div>
             <button
               type="submit"
-              className="rounded-full bg-lime text-ink p-2.5 hover:bg-paper transition-colors"
+              disabled={!draft.trim()}
+              className="rounded-full bg-lime p-2.5 text-ink transition-transform enabled:hover:scale-110 disabled:opacity-40"
               aria-label="Kirim"
             >
-              <Send size={16} />
+              <Send size={16} aria-hidden="true" />
             </button>
           </form>
         </>

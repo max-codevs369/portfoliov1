@@ -4,21 +4,6 @@ import { HandArrow } from "./Note";
 import { PROJECTS, TECH_STACK } from "../data/content";
 import { downloadCV } from "../utils/downloadCV";
 
-function Badge() {
-  return (
-    <svg viewBox="0 0 120 120" className="spin-slow h-full w-full" aria-hidden="true">
-      <defs>
-        <path id="badge-circle" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" />
-      </defs>
-      <circle cx="60" cy="60" r="58" fill="#dcf763" />
-      <text fontSize="11.5" fontWeight="700" letterSpacing="2.6" fill="#0c0b0a">
-        <textPath href="#badge-circle">GULIR KE BAWAH • ADA PROYEKNYA •</textPath>
-      </text>
-      <path d="M60 44 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4z" fill="#0c0b0a" />
-    </svg>
-  );
-}
-
 export function Hero({ onNavigate }) {
   return (
     <section id="home" className="relative isolate min-h-[100svh] pb-16 pt-24 sm:pt-28 lg:pb-24">
@@ -37,11 +22,6 @@ export function Hero({ onNavigate }) {
           <svg data-mouse="1" viewBox="0 0 120 30" className="hero-pop h-8 w-32 text-lime" style={{ "--i": 1 }} fill="none">
             <path d="M2 18 C 14 2, 24 30, 38 14 S 62 2, 74 16 S 100 28, 118 10" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
           </svg>
-        </div>
-        <div data-depth="0.8" className="absolute bottom-[19%] left-[47%] hidden h-28 w-28 lg:block">
-          <div data-mouse="1.8" className="hero-pop h-full w-full" style={{ "--i": 2 }}>
-            <Badge />
-          </div>
         </div>
       </div>
 
@@ -113,6 +93,11 @@ export function Hero({ onNavigate }) {
               <dd className="mt-1 text-3xl font-extrabold tracking-tight">2023</dd>
             </div>
           </dl>
+
+          <p className="mt-10 hidden items-center gap-2 font-hand text-2xl text-lime lg:flex" aria-hidden="true">
+            proyek-proyeknya ada di bawah sini
+            <HandArrow dir="down" className="h-9 w-9" />
+          </p>
         </div>
       </div>
 

@@ -1,6 +1,5 @@
 import { SKILL_GROUPS } from "../data/content";
 import { SectionHeading } from "./SectionHeading";
-import { HandArrow, Note } from "./Note";
 
 function SkillCard({ group, wide }) {
   return (
@@ -74,10 +73,6 @@ export function Skills() {
           <SectionHeading label="Keahlian" title="Yang biasa saya pakai.">
             Persentasenya penilaian saya sendiri, bukan hasil tes. Masih nambah terus.
           </SectionHeading>
-          <div className="pointer-events-none absolute -bottom-2 right-4 hidden items-end gap-1 text-lime md:flex" aria-hidden="true">
-            <Note className="text-lime" rotate={4}>jujur kok, nggak dilebih-lebihkan</Note>
-            <HandArrow dir="down" className="h-11 w-11" />
-          </div>
         </div>
         <div data-stagger="110" className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {SKILL_GROUPS.map((g, i) => (

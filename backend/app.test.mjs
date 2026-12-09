@@ -1,51 +1,104 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createApp } from "./app.js";
+import { createApp, DeliveryError } from "./app.js";
 
-async function withServer(send, fn) {
-  const server = createApp({ send }).listen(0);
+async function withServer(send, fn, opts = {}) {
+  const queued = [];
+  const server = createApp({ send, quickMs: 200, background: (p) => queued.push(p), ...opts }).listen(0);
   await new Promise((r) => server.once("listening", r));
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
-    await fn(base);
+    await fn(base, queued);
   } finally {
     server.close();
   }
 }
 
-const post = (base, body) =>
-  fetch(`${base}/api/contact`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const valid = { name: "Budi", email: "budi@example.com", message: "Halo, mau tanya proyek." };
+const post = (base, body, headers = {}) =>
+  fetch(`${base}/api/contact`, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
 
-test("health responds", async () => {
+test("health responds with tracing headers", async () => {
   await withServer(async () => {}, async (base) => {
     const res = await fetch(`${base}/api/health`);
     assert.equal(res.status, 200);
     assert.equal((await res.json()).ok, true);
+    assert.ok(res.headers.get("x-request-id"));
+    assert.match(res.headers.get("server-timing"), /app;dur=/);
+    assert.equal(res.headers.get("x-powered-by"), null);
   });
 });
 
 test("valid message is delivered", async () => {
   const sent = [];
   await withServer(async (m) => sent.push(m), async (base) => {
-    const res = await post(base, { name: "Budi", email: "budi@example.com", message: "Halo, mau tanya proyek." });
+    const res = await post(base, valid);
     assert.equal(res.status, 200);
+    assert.equal((await res.json()).status, "sent");
     assert.equal(sent.length, 1);
-    assert.equal(sent[0].email, "budi@example.com");
+    assert.equal(res.headers.get("ratelimit-remaining"), "4");
   });
 });
 
-test("invalid input is rejected", async () => {
+test("slow delivery is accepted and finished in the background", async () => {
+  let done = false;
+  const slow = () => new Promise((r) => setTimeout(() => { done = true; r(); }, 500));
+  await withServer(slow, async (base, queued) => {
+    const res = await post(base, valid);
+    assert.equal(res.status, 202);
+    assert.equal((await res.json()).status, "queued");
+    assert.equal(queued.length, 1);
+    await queued[0];
+    assert.equal(done, true);
+  });
+});
+
+test("inactive inbox is reported clearly", async () => {
+  await withServer(async () => { throw new DeliveryError("This form needs Activation", "activation"); }, async (base) => {
+    const res = await post(base, valid);
+    assert.equal(res.status, 503);
+    assert.equal((await res.json()).code, "activation");
+  });
+});
+
+test("a failed delivery is retried once", async () => {
+  let calls = 0;
+  await withServer(async () => { calls += 1; if (calls === 1) throw new Error("blip"); }, async (base) => {
+    const res = await post(base, valid);
+    assert.equal(res.status, 200);
+    assert.equal(calls, 2);
+  }, { quickMs: 4000 });
+});
+
+test("two failures return 502", async () => {
+  await withServer(async () => { throw new Error("down"); }, async (base) => {
+    const res = await post(base, valid);
+    assert.equal(res.status, 502);
+  }, { quickMs: 4000 });
+});
+
+test("invalid input is rejected with field errors", async () => {
   await withServer(async () => {}, async (base) => {
-    assert.equal((await post(base, { name: "B", email: "budi@example.com", message: "Halo panjang sekali" })).status, 422);
-    assert.equal((await post(base, { name: "Budi", email: "bukan-email", message: "Halo panjang sekali" })).status, 422);
-    assert.equal((await post(base, { name: "Budi", email: "budi@example.com", message: "pendek" })).status, 422);
+    const res = await post(base, { name: "B", email: "bukan-email", message: "pendek" });
+    assert.equal(res.status, 422);
+    const data = await res.json();
+    assert.deepEqual(Object.keys(data.fields).sort(), ["email", "message", "name"]);
+  });
+});
+
+test("foreign origins and non-json bodies are refused", async () => {
+  await withServer(async () => {}, async (base) => {
+    assert.equal((await post(base, valid, { Origin: "https://evil.example" })).status, 403);
+    assert.equal((await post(base, valid, { Origin: "https://ganigustio.vercel.app" })).status, 200);
+    const form = await fetch(`${base}/api/contact`, { method: "POST", headers: { "Content-Type": "text/plain" }, body: "hi" });
+    assert.equal(form.status, 415);
   });
 });
 
 test("honeypot is silently accepted without sending", async () => {
   const sent = [];
   await withServer(async (m) => sent.push(m), async (base) => {
-    const res = await post(base, { name: "Bot", email: "bot@example.com", message: "spam spam spam", website: "http://spam" });
+    const res = await post(base, { ...valid, website: "http://spam" });
     assert.equal(res.status, 200);
     assert.equal(sent.length, 0);
   });
@@ -53,16 +106,17 @@ test("honeypot is silently accepted without sending", async () => {
 
 test("rate limit kicks in after five messages", async () => {
   await withServer(async () => {}, async (base) => {
-    const body = { name: "Budi", email: "budi@example.com", message: "Halo, mau tanya proyek." };
-    for (let i = 0; i < 5; i++) assert.equal((await post(base, body)).status, 200);
-    assert.equal((await post(base, body)).status, 429);
+    for (let i = 0; i < 5; i++) assert.equal((await post(base, valid)).status, 200);
+    const res = await post(base, valid);
+    assert.equal(res.status, 429);
+    assert.ok(Number(res.headers.get("retry-after")) > 0);
   });
 });
 
-test("delivery failure returns 502", async () => {
-  await withServer(async () => { throw new Error("down"); }, async (base) => {
-    const res = await post(base, { name: "Budi", email: "budi2@example.com", message: "Halo, mau tanya proyek." });
-    assert.equal(res.status, 502);
+test("oversized body is rejected", async () => {
+  await withServer(async () => {}, async (base) => {
+    const res = await post(base, { ...valid, message: "x".repeat(20000) });
+    assert.equal(res.status, 413);
   });
 });
 

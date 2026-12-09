@@ -1,6 +1,6 @@
 export function SectionHeading({ label, title, children, className = "" }) {
   return (
-    <div className={`mb-14 max-w-3xl ${className}`}>
+    <div data-speed="0.35" className={`mb-14 max-w-3xl ${className}`}>
       <p data-reveal className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-iris">
         <span className="h-1.5 w-1.5 rounded-full bg-iris" />
         {label}

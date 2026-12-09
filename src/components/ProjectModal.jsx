@@ -56,7 +56,7 @@ export function ProjectModal({ project, onClose }) {
 
   return (
     <div className={`fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6 ${closing ? "is-closing" : ""}`}>
-      <div ref={backdrop} className="modal-backdrop absolute inset-0 bg-ink/85" onClick={requestClose} />
+      <div ref={backdrop} className="modal-backdrop absolute inset-0 bg-ink/90" onClick={requestClose} />
       <div
         ref={panel}
         role="dialog"
@@ -65,9 +65,10 @@ export function ProjectModal({ project, onClose }) {
         className="modal-panel relative max-h-[94svh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-t-[28px] border border-line bg-coal shadow-2xl sm:rounded-[28px]"
         style={{ "--accent": project.accent }}
       >
-        <div className="relative aspect-[16/9] overflow-hidden">
-          <ProjectShot project={project} sizes="(min-width: 1024px) 640px, 94vw" eager className="modal-shot" />
-          <div className="absolute inset-0 bg-gradient-to-t from-coal via-coal/40 to-transparent" />
+        <div className="relative aspect-[16/9]">
+          <div className="absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_bottom,#000_35%,transparent_92%)]">
+            <ProjectShot project={project} sizes="(min-width: 1024px) 640px, 94vw" eager className="modal-shot" />
+          </div>
           <button
             ref={closeBtn}
             type="button"

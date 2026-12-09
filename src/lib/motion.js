@@ -100,6 +100,16 @@ function marqueeSpeed(cleanups) {
   });
 }
 
+function depthScroll() {
+  each("[data-speed]", (el) => {
+    const d = Number(el.dataset.speed) * 120;
+    animate(el, { y: [d, -d], ease: "linear", autoplay: onScroll({ target: el, sync: true }) });
+  });
+  each("[data-sway]", (el) => {
+    animate(el, { rotate: [-6, 3], y: [70, -50], ease: "linear", autoplay: onScroll({ target: el, sync: true }) });
+  });
+}
+
 function progressBar() {
   const bar = document.querySelector(".scroll-progress");
   if (!bar) return;
@@ -247,7 +257,7 @@ export function initMotion() {
   const cleanups = [];
   const scopes = [];
   let stopped = false;
-  const steps = [heroParallax, mouseParallax, marqueeSpeed, progressBar, reveals, words, sideScroll, timeline, skills, projects];
+  const steps = [heroParallax, mouseParallax, marqueeSpeed, depthScroll, progressBar, reveals, words, sideScroll, timeline, skills, projects];
 
   queue.length = 0;
   steps.forEach((step) => queue.push(() => step(cleanups)));

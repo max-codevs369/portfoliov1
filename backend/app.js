@@ -1,10 +1,21 @@
+import { randomUUID } from "node:crypto";
 import express from "express";
+import { waitUntil } from "@vercel/functions";
 
 const SITE = process.env.SITE_URL || "https://ganigustio.vercel.app";
 const INBOX = process.env.CONTACT_INBOX || "ghani170807@gmail.com";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const WINDOW_MS = 10 * 60 * 1000;
 const LIMIT = 5;
+const QUICK_MS = 8000;
+const ALLOWED = [SITE, /^https:\/\/ganigustio(-[a-z0-9-]+)?\.vercel\.app$/, /^http:\/\/localhost:\d+$/, /^http:\/\/127\.0\.0\.1:\d+$/];
+
+export class DeliveryError extends Error {
+  constructor(message, code = "delivery") {
+    super(message);
+    this.code = code;
+  }
+}
 
 const clean = (value, max) =>
   [...String(value ?? "")]
@@ -13,66 +24,42 @@ const clean = (value, max) =>
     .trim()
     .slice(0, max);
 
-function rateLimited(hits, ip) {
-  const now = Date.now();
-  const list = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
-  list.push(now);
-  hits.set(ip, list);
-  if (hits.size > 5000) hits.clear();
-  return list.length > LIMIT;
+const allowedOrigin = (origin) => !origin || ALLOWED.some((rule) => (typeof rule === "string" ? rule === origin : rule.test(origin)));
+
+function validate(body) {
+  const data = {
+    name: clean(body.name, 80),
+    email: clean(body.email, 120),
+    message: clean(body.message, 3000),
+  };
+  const fields = {};
+  if (data.name.length < 2) fields.name = "Namanya diisi dulu ya.";
+  if (!EMAIL.test(data.email)) fields.email = "Alamat emailnya sepertinya belum benar.";
+  if (data.message.length < 10) fields.message = "Pesannya minimal 10 huruf ya.";
+  return { data, fields };
 }
 
-export function createApp({ send = deliver } = {}) {
-  const hits = new Map();
-  const app = express();
-  app.disable("x-powered-by");
-  app.set("trust proxy", true);
-  app.use(express.json({ limit: "16kb" }));
-
-  app.use("/api", (req, res, next) => {
-    res.set("Cache-Control", "no-store");
-    res.set("X-Content-Type-Options", "nosniff");
-    next();
-  });
-
-  app.get("/api/health", (req, res) => {
-    res.json({ ok: true, service: "portfolio-api", time: new Date().toISOString() });
-  });
-
-  app.post("/api/contact", async (req, res) => {
-    const body = req.body || {};
-    if (clean(body.website, 200)) return res.json({ ok: true });
-
-    const name = clean(body.name, 80);
-    const email = clean(body.email, 120);
-    const message = clean(body.message, 3000);
-
-    if (name.length < 2) return res.status(422).json({ ok: false, error: "Namanya diisi dulu ya." });
-    if (!EMAIL.test(email)) return res.status(422).json({ ok: false, error: "Alamat emailnya sepertinya belum benar." });
-    if (message.length < 10) return res.status(422).json({ ok: false, error: "Pesannya minimal 10 huruf ya." });
-    if (rateLimited(hits, req.ip || "unknown")) return res.status(429).json({ ok: false, error: "Terlalu banyak pesan dalam waktu dekat." });
-
-    try {
-      await send({ name, email, message });
-      res.json({ ok: true });
-    } catch (err) {
-      console.error("contact delivery failed:", err.message);
-      res.status(502).json({ ok: false, error: "Server email sedang bermasalah." });
+function limiter(hits) {
+  return (req, res, next) => {
+    const now = Date.now();
+    const key = req.ip || "unknown";
+    const list = (hits.get(key) || []).filter((t) => now - t < WINDOW_MS);
+    if (list.length >= LIMIT) {
+      const retry = Math.ceil((WINDOW_MS - (now - list[0])) / 1000);
+      res.set("Retry-After", String(retry));
+      res.set("RateLimit-Remaining", "0");
+      return res.status(429).json({ ok: false, error: `Kebanyakan pesan nih. Coba lagi ${Math.ceil(retry / 60)} menit lagi ya.` });
     }
-  });
-
-  app.use("/api", (req, res) => res.status(404).json({ ok: false, error: "Tidak ditemukan." }));
-
-  app.use((err, req, res, next) => {
-    if (res.headersSent) return next(err);
-    const status = err.type === "entity.too.large" ? 413 : err.status || 400;
-    res.status(status).json({ ok: false, error: "Permintaan tidak valid." });
-  });
-
-  return app;
+    list.push(now);
+    hits.set(key, list);
+    if (hits.size > 5000) hits.clear();
+    res.set("RateLimit-Limit", String(LIMIT));
+    res.set("RateLimit-Remaining", String(LIMIT - list.length));
+    next();
+  };
 }
 
-async function deliver({ name, email, message }) {
+async function deliver({ name, email, message }, timeout = 90000) {
   const res = await fetch(`https://formsubmit.co/ajax/${INBOX}`, {
     method: "POST",
     headers: {
@@ -90,10 +77,102 @@ async function deliver({ name, email, message }) {
       _template: "box",
       _captcha: "false",
     }),
-    signal: AbortSignal.timeout(25000),
+    signal: AbortSignal.timeout(timeout),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || String(data.success) !== "true") throw new Error(data.message || `HTTP ${res.status}`);
+  if (res.ok && String(data.success) === "true") return;
+  const text = String(data.message || `HTTP ${res.status}`);
+  throw new DeliveryError(text, /activation/i.test(text) ? "activation" : "delivery");
+}
+
+async function deliverWithRetry(send, payload) {
+  try {
+    return await send(payload);
+  } catch (err) {
+    if (err.code === "activation") throw err;
+    await new Promise((r) => setTimeout(r, 1500));
+    return send(payload);
+  }
+}
+
+const settleWithin = (promise, ms) =>
+  Promise.race([
+    promise.then(() => ({ state: "sent" }), (error) => ({ state: "failed", error })),
+    new Promise((r) => setTimeout(() => r({ state: "pending" }), ms)),
+  ]);
+
+export function createApp({ send = deliver, quickMs = QUICK_MS, background = waitUntil } = {}) {
+  const hits = new Map();
+  const app = express();
+  app.disable("x-powered-by");
+  app.set("trust proxy", true);
+
+  app.use("/api", (req, res, next) => {
+    const id = req.get("x-vercel-id") || randomUUID();
+    const started = performance.now();
+    req.id = id;
+    res.set({
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "no-referrer",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "X-Request-Id": id,
+    });
+    const end = res.end;
+    res.end = function (...args) {
+      if (!res.headersSent) res.set("Server-Timing", `app;dur=${(performance.now() - started).toFixed(1)}`);
+      return end.apply(this, args);
+    };
+    next();
+  });
+
+  app.use(express.json({ limit: "16kb" }));
+
+  app.get("/api/health", (req, res) => {
+    res.json({ ok: true, service: "portfolio-api", uptime: Math.round(process.uptime()), time: new Date().toISOString() });
+  });
+
+  app.post(
+    "/api/contact",
+    (req, res, next) => {
+      if (!allowedOrigin(req.get("origin"))) return res.status(403).json({ ok: false, error: "Asal permintaan tidak dikenal." });
+      if (!req.is("application/json")) return res.status(415).json({ ok: false, error: "Kirim dalam format JSON ya." });
+      next();
+    },
+    (req, res, next) => {
+      if (clean(req.body?.website, 200)) return res.json({ ok: true });
+      const { data, fields } = validate(req.body || {});
+      if (Object.keys(fields).length) return res.status(422).json({ ok: false, error: Object.values(fields)[0], fields });
+      req.contact = data;
+      next();
+    },
+    limiter(hits),
+    async (req, res) => {
+      const job = deliverWithRetry(send, req.contact);
+      const result = await settleWithin(job, quickMs);
+      if (result.state === "sent") return res.json({ ok: true, status: "sent" });
+      if (result.state === "pending") {
+        background(job.catch((err) => console.error(`[${req.id}] background delivery failed: ${err.message}`)));
+        return res.status(202).json({ ok: true, status: "queued" });
+      }
+      console.error(`[${req.id}] delivery failed: ${result.error.message}`);
+      if (result.error.code === "activation") {
+        return res.status(503).json({ ok: false, code: "activation", error: "Kotak masuk saya belum aktif." });
+      }
+      res.status(502).json({ ok: false, code: "delivery", error: "Server email lagi lambat." });
+    },
+  );
+
+  app.use("/api", (req, res) => res.status(404).json({ ok: false, error: "Tidak ditemukan." }));
+
+  app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    const status = err.type === "entity.too.large" ? 413 : err.status || 400;
+    res.status(status).json({ ok: false, error: status === 413 ? "Pesannya kepanjangan." : "Permintaan tidak valid." });
+  });
+
+  return app;
 }
 
 export default createApp();
