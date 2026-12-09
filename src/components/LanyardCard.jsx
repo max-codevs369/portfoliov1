@@ -180,9 +180,9 @@ export function LanyardCard({ className = "" }) {
         >
           Balik kartu ID
         </button>
-        <span ref={restRope} className="pointer-events-none absolute -left-1.5 top-0 h-[var(--L)] w-3 rounded-full bg-flame" aria-hidden="true" />
+        <span ref={restRope} className="pointer-events-none absolute -left-1.5 top-0 h-[var(--L)] w-3 rounded-full bg-iris" aria-hidden="true" />
         <svg ref={rope} style={{ display: "none" }} className="pointer-events-none absolute left-0 top-0 overflow-visible" width="1" height="1" aria-hidden="true">
-          <path ref={strap} d="M0 0 L0 260" fill="none" stroke="#ff5b35" strokeWidth="12" strokeLinecap="round" />
+          <path ref={strap} d="M0 0 L0 260" fill="none" stroke="#9b87ff" strokeWidth="12" strokeLinecap="round" />
           <path ref={stitch} d="M0 0 L0 260" fill="none" stroke="#0c0b0a" strokeOpacity="0.45" strokeWidth="1.5" className="strap" />
         </svg>
         <div
@@ -220,7 +220,7 @@ export function LanyardCard({ className = "" }) {
                   <p className="text-[1.35rem] font-extrabold leading-none tracking-tight">Gani Gustio</p>
                   <p className="mt-1.5 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/70 lg:text-[11px] lg:tracking-[0.18em]">Full Stack Developer</p>
                 </div>
-                <span className="mb-0.5 h-3.5 w-3.5 shrink-0 rounded-full bg-flame" />
+                <span className="mb-0.5 h-3.5 w-3.5 shrink-0 rounded-full bg-iris" />
               </div>
             </div>
 

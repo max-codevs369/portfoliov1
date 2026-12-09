@@ -26,7 +26,7 @@ export function Footer() {
       <BigText dir={1}>AYO BIKIN BARENG ✱</BigText>
       <div className="mx-auto flex max-w-7xl flex-col gap-6 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-lg font-black tracking-[-0.04em]">
-          Gani Gustio<span className="text-flame">.</span>
+          Gani Gustio<span className="text-iris">.</span>
           <span className="ml-3 text-sm font-medium tracking-normal text-muted">© 2026, dibuat sendiri dengan React & Express.</span>
         </p>
         <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">

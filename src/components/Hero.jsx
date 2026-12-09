@@ -29,7 +29,7 @@ export function Hero({ onNavigate }) {
           </p>
         </div>
         <div data-depth="0.55" className="absolute left-[3%] top-[17%] hidden sm:block">
-          <svg data-mouse="1.4" viewBox="0 0 40 40" className="hero-pop h-12 w-12 text-flame" style={{ "--i": 0 }}>
+          <svg data-mouse="1.4" viewBox="0 0 40 40" className="hero-pop h-12 w-12 text-iris" style={{ "--i": 0 }}>
             <path d="M20 2 L24 15 L37 12 L27 21 L35 33 L22 27 L17 39 L15 26 L2 27 L12 19 L5 7 L17 13 Z" fill="currentColor" />
           </svg>
         </div>
@@ -60,7 +60,7 @@ export function Hero({ onNavigate }) {
             <span className="block overflow-hidden pb-[0.08em]">
               <span data-drift="110" className="block pl-[0.55em]">
                 <span className="hero-line block" style={{ "--i": 1 }}>
-                  Gustio<span className="text-flame">.</span>
+                  Gustio<span className="text-iris">.</span>
                 </span>
               </span>
             </span>
@@ -75,7 +75,7 @@ export function Hero({ onNavigate }) {
               type="button"
               onClick={() => onNavigate("projects")}
               data-magnetic="0.3"
-              className="group inline-flex items-center gap-2 rounded-full bg-flame px-6 py-3.5 text-sm font-bold text-ink transition-colors hover:bg-lime"
+              className="group inline-flex items-center gap-2 rounded-full bg-iris px-6 py-3.5 text-sm font-bold text-ink transition-colors hover:bg-lime"
             >
               Lihat proyek
               <ArrowDown size={16} className="transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
@@ -93,7 +93,7 @@ export function Hero({ onNavigate }) {
               type="button"
               onClick={downloadCV}
               data-magnetic="0.3"
-              className="inline-flex items-center gap-2 rounded-full px-4 py-3.5 text-sm font-semibold text-muted underline decoration-line underline-offset-4 transition-colors hover:text-paper hover:decoration-flame"
+              className="inline-flex items-center gap-2 rounded-full px-4 py-3.5 text-sm font-semibold text-muted underline decoration-line underline-offset-4 transition-colors hover:text-paper hover:decoration-iris"
             >
               <Download size={15} aria-hidden="true" /> Unduh CV
             </button>

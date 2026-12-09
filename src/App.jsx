@@ -13,6 +13,7 @@ const About = pick(() => import("./components/About"), "About");
 const Skills = pick(() => import("./components/Skills"), "Skills");
 const Projects = pick(() => import("./components/Projects"), "Projects");
 const Certificates = pick(() => import("./components/Certificates"), "Certificates");
+const BugGame = pick(() => import("./components/BugGame"), "BugGame");
 const Contact = pick(() => import("./components/Contact"), "Contact");
 const ChatSection = pick(() => import("./components/ChatSection"), "ChatSection");
 const BigText = pick(loadFooter, "BigText");
@@ -93,6 +94,9 @@ export default function App() {
         </Part>
         <Part id="certificates">
           <Certificates />
+        </Part>
+        <Part id="game">
+          <BugGame />
         </Part>
         <Part id="contact">
           <Contact />

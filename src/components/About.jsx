@@ -30,7 +30,7 @@ export function About() {
             <dl data-stagger="90" className="mt-12 divide-y divide-line border-y border-line">
               {FACTS.map((f) => (
                 <div key={f.k} className="grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6">
-                  <dt className="text-sm font-semibold text-flame">{f.k}</dt>
+                  <dt className="text-sm font-semibold text-iris">{f.k}</dt>
                   <dd className="text-paper">{f.v}</dd>
                 </div>
               ))}

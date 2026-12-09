@@ -23,10 +23,10 @@ export function Navbar({ active, onNavigate }) {
 
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${scrolled || open ? "bg-ink/90 backdrop-blur-md" : "bg-transparent"}`}>
-      <div className="scroll-progress absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-flame" />
+      <div className="scroll-progress absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-iris" />
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8" aria-label="Navigasi utama">
         <a href="#home" onClick={(e) => go(e, "home")} className="text-lg font-black tracking-[-0.04em]">
-          Gani Gustio<span className="text-flame">.</span>
+          Gani Gustio<span className="text-iris">.</span>
         </a>
 
         <ul className="hidden items-center gap-1 md:flex">
@@ -74,7 +74,7 @@ export function Navbar({ active, onNavigate }) {
               key={item.id}
               href={`#${item.id}`}
               onClick={(e) => go(e, item.id)}
-              className={`py-2 text-3xl font-black tracking-[-0.04em] ${active === item.id ? "text-flame" : "text-paper"}`}
+              className={`py-2 text-3xl font-black tracking-[-0.04em] ${active === item.id ? "text-iris" : "text-paper"}`}
             >
               {item.label}
             </a>

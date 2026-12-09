@@ -30,9 +30,9 @@ export function Contact() {
                   href={href}
                   target={href.startsWith("mailto:") ? undefined : "_blank"}
                   rel="noopener noreferrer"
-                  className="group flex items-center gap-4 py-4 transition-colors hover:text-flame"
+                  className="group flex items-center gap-4 py-4 transition-colors hover:text-iris"
                 >
-                  <Icon size={18} className="text-muted transition-colors group-hover:text-flame" aria-hidden="true" />
+                  <Icon size={18} className="text-muted transition-colors group-hover:text-iris" aria-hidden="true" />
                   <span className="hidden w-24 shrink-0 text-sm font-semibold text-muted sm:inline">{label}</span>
                   <span className="min-w-0 truncate font-semibold">{value}</span>
                   <ArrowUpRight size={18} className="ml-auto shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />

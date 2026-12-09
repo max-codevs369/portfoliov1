@@ -70,7 +70,7 @@ export function TechMarquee() {
     <div className="relative z-10 -my-6 overflow-hidden pb-16 pt-10">
       <Sparks />
       <p className="sr-only">Teknologi yang saya pakai: {names.join(", ")}</p>
-      <Band items={names.slice(0, half)} className="-rotate-[1.5deg] bg-flame text-ink" color="var(--color-flame)" />
+      <Band items={names.slice(0, half)} className="-rotate-[1.5deg] bg-iris text-ink" color="var(--color-iris)" />
       <Band items={names.slice(half)} className="mt-10 rotate-1 bg-lime text-ink" reverse color="var(--color-lime)" />
       <p className="pointer-events-none absolute bottom-3 right-[6%] flex items-center gap-2 font-hand text-xl text-lime" style={{ rotate: "-4deg" }} aria-hidden="true">
         coba scroll cepet, makin ngebut

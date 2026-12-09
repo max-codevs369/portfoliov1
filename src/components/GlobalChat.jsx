@@ -76,7 +76,7 @@ export function GlobalChat() {
   return (
     <div className="rounded-[26px] border border-line bg-coal overflow-hidden">
       <div className="flex items-center gap-2 border-b border-line px-5 py-3.5">
-        <MessageCircle size={16} className="text-flame" />
+        <MessageCircle size={16} className="text-iris" />
         <span className="text-sm font-medium text-paper">Chat Global</span>
         <span className="ml-auto text-[11px] text-muted hidden sm:inline">
           realtime &middot; tersimpan permanen
@@ -95,7 +95,7 @@ export function GlobalChat() {
           />
           <button
             onClick={confirmName}
-            className="rounded-md bg-flame text-ink text-sm font-medium px-5 py-2.5 hover:bg-lime transition-colors"
+            className="rounded-md bg-iris text-ink text-sm font-medium px-5 py-2.5 hover:bg-lime transition-colors"
           >
             Masuk ke chat
           </button>

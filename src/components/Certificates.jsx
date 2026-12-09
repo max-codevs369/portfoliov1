@@ -109,7 +109,7 @@ export function Certificates() {
             <p className="mt-1 text-sm font-semibold text-muted">{cert.date}</p>
             <p className="mt-5 text-lg leading-relaxed text-paper/90">{cert.desc}</p>
             <div className="mt-7 flex items-end gap-4 border-y border-line py-5">
-              <span className="text-6xl font-black tracking-[-0.05em] text-flame">{cert.score}</span>
+              <span className="text-6xl font-black tracking-[-0.05em] text-iris">{cert.score}</span>
               <span className="pb-2 text-sm font-semibold text-muted">{cert.scoreLabel}</span>
             </div>
             <ul className="mt-6 flex flex-wrap gap-2">

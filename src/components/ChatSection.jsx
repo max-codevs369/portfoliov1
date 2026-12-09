@@ -7,7 +7,7 @@ const GlobalChat = lazy(() => import("./GlobalChat").then((m) => ({ default: m.G
 function Placeholder({ onLoad }) {
   return (
     <div className="flex h-[30rem] flex-col items-center justify-center gap-4 rounded-[26px] border border-line bg-coal p-6 text-center">
-      <MessageCircle size={28} className="text-flame" aria-hidden="true" />
+      <MessageCircle size={28} className="text-iris" aria-hidden="true" />
       <p className="max-w-xs text-sm text-muted">Chatnya baru dimuat pas kamu sampai sini, biar halamannya nggak berat.</p>
       <button
         type="button"

@@ -4,6 +4,7 @@ export const NAV_ITEMS = [
   { id: "skills", label: "Keahlian" },
   { id: "projects", label: "Proyek" },
   { id: "certificates", label: "Sertifikat" },
+  { id: "game", label: "Main" },
   { id: "contact", label: "Kontak" },
 ];
 
@@ -49,7 +50,7 @@ export const SKILL_GROUPS = [
     id: "frontend",
     title: "Frontend",
     note: "Tampilan yang enak dipakai, di HP atau laptop.",
-    color: "#ff5b35",
+    color: "#9b87ff",
     skills: [
       { name: "React.js", percent: 85 },
       { name: "JavaScript", percent: 85 },
@@ -88,7 +89,7 @@ export const SKILL_GROUPS = [
     id: "languages",
     title: "Bahasa Lain",
     note: "Dipelajari waktu SMK. Dari sini semuanya mulai.",
-    color: "#c4b5fd",
+    color: "#93c5fd",
     skills: [
       { name: "C", percent: 90 },
       { name: "Java", percent: 85 },
@@ -169,7 +170,7 @@ export const PROJECTS = [
     site: "https://chat.mibersduoanam.my.id",
     repo: "https://github.com/max-codevs369/genzchat",
     note: "paling seru dibikin!",
-    accent: "#4ea4ff",
+    accent: "#60a5fa",
   },
   {
     id: "resumate",
@@ -238,7 +239,7 @@ export const PROJECTS = [
     visibility: "Publik",
     site: "https://memospace.mibersduoanam.my.id",
     repo: "https://github.com/max-codevs369/MemoSpaceSystemV2",
-    accent: "#fbbf24",
+    accent: "#facc15",
   },
   {
     id: "mibers",
@@ -261,7 +262,7 @@ export const PROJECTS = [
     visibility: "Privat",
     site: "https://mibersduoanam.my.id",
     repo: null,
-    accent: "#fb923c",
+    accent: "#f472b6",
   },
   {
     id: "kas",
@@ -284,7 +285,7 @@ export const PROJECTS = [
     visibility: "Privat",
     site: "https://finance.mibersduoanam.my.id",
     repo: null,
-    accent: "#f0abfc",
+    accent: "#c084fc",
     membersOnly: true,
   },
 ];

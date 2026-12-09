@@ -107,7 +107,7 @@ export function ContactForm() {
           type="submit"
           data-magnetic="0.25"
           disabled={status === "sending"}
-          className="group inline-flex items-center gap-2.5 rounded-full bg-ink px-6 py-3.5 text-sm font-bold text-paper transition-colors hover:bg-flame hover:text-ink disabled:cursor-wait disabled:opacity-80"
+          className="group inline-flex items-center gap-2.5 rounded-full bg-ink px-6 py-3.5 text-sm font-bold text-paper transition-colors hover:bg-iris hover:text-ink disabled:cursor-wait disabled:opacity-80"
         >
           {status === "sending" ? "Mengirim..." : "Kirim pesan"}
           <span ref={plane} className="inline-flex">
