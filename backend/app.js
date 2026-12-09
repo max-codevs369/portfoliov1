@@ -59,7 +59,31 @@ function limiter(hits) {
   };
 }
 
-async function deliver({ name, email, message }, timeout = 90000) {
+const escape = (v) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+export async function viaResend({ name, email, message }, { key = process.env.RESEND_API_KEY, timeout = 15000 } = {}) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: process.env.RESEND_FROM || "Portofolio Gani <onboarding@resend.dev>",
+      to: [INBOX],
+      reply_to: email,
+      subject: `Pesan portofolio dari ${name}`,
+      text: `${message}
+
+— ${name} <${email}>`,
+      html: `<div style="font-family:sans-serif;font-size:15px;line-height:1.6"><p style="white-space:pre-wrap">${escape(message)}</p><hr><p><b>${escape(name)}</b> &lt;${escape(email)}&gt;<br>Balas email ini untuk langsung menjawab.</p></div>`,
+    }),
+    signal: AbortSignal.timeout(timeout),
+  });
+  if (res.ok) return;
+  const data = await res.json().catch(() => ({}));
+  const text = String(data.message || `HTTP ${res.status}`);
+  throw new DeliveryError(text, [401, 403, 422].includes(res.status) ? "activation" : "delivery");
+}
+
+async function viaFormSubmit({ name, email, message }, timeout = 90000) {
   const res = await fetch(`https://formsubmit.co/ajax/${INBOX}`, {
     method: "POST",
     headers: {
@@ -84,6 +108,8 @@ async function deliver({ name, email, message }, timeout = 90000) {
   const text = String(data.message || `HTTP ${res.status}`);
   throw new DeliveryError(text, /activation/i.test(text) ? "activation" : "delivery");
 }
+
+const deliver = (payload) => (process.env.RESEND_API_KEY ? viaResend(payload) : viaFormSubmit(payload));
 
 async function deliverWithRetry(send, payload) {
   try {
@@ -130,7 +156,7 @@ export function createApp({ send = deliver, quickMs = QUICK_MS, background = wai
   app.use(express.json({ limit: "16kb" }));
 
   app.get("/api/health", (req, res) => {
-    res.json({ ok: true, service: "portfolio-api", uptime: Math.round(process.uptime()), time: new Date().toISOString() });
+    res.json({ ok: true, service: "portfolio-api", mailer: process.env.RESEND_API_KEY ? "resend" : "formsubmit", uptime: Math.round(process.uptime()), time: new Date().toISOString() });
   });
 
   app.post(

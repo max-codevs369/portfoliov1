@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createApp, DeliveryError } from "./app.js";
+import { createApp, DeliveryError, viaResend } from "./app.js";
 
 async function withServer(send, fn, opts = {}) {
   const queued = [];
@@ -126,4 +126,34 @@ test("unknown api route is 404 json", async () => {
     assert.equal(res.status, 404);
     assert.equal((await res.json()).ok, false);
   });
+});
+
+test("resend sends to the inbox with reply-to and escaped html", async () => {
+  const real = globalThis.fetch;
+  let sent;
+  globalThis.fetch = async (url, init) => {
+    sent = { url, init };
+    return new Response(JSON.stringify({ id: "x" }), { status: 200 });
+  };
+  try {
+    await viaResend({ name: "Budi <b>", email: "budi@example.com", message: "Halo <script>" }, { key: "re_test" });
+  } finally {
+    globalThis.fetch = real;
+  }
+  const body = JSON.parse(sent.init.body);
+  assert.equal(sent.url, "https://api.resend.com/emails");
+  assert.equal(sent.init.headers.Authorization, "Bearer re_test");
+  assert.equal(body.reply_to, "budi@example.com");
+  assert.ok(body.html.includes("&lt;script&gt;"));
+  assert.ok(!body.html.includes("<script>"));
+});
+
+test("resend rejecting the key is reported as an inbox problem", async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ message: "API key is invalid" }), { status: 401 });
+  try {
+    await assert.rejects(viaResend({ name: "A", email: "a@b.co", message: "x" }, { key: "bad" }), (e) => e.code === "activation");
+  } finally {
+    globalThis.fetch = real;
+  }
 });
