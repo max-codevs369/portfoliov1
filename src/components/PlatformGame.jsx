@@ -90,7 +90,7 @@ export function PlatformGame() {
 
         <div data-reveal className="relative overflow-hidden rounded-[28px] border border-line bg-coal">
           <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3 text-sm font-semibold sm:px-6">
-            <span className="flex items-center gap-1" aria-label={`Nyawa ${hud.lives}`}>
+            <span role="img" className="flex items-center gap-1" aria-label={`Nyawa ${hud.lives}`}>
               {[0, 1, 2].map((i) => (
                 <Heart key={i} size={16} aria-hidden="true" className={i < hud.lives ? "fill-[#f472b6] text-[#f472b6]" : "text-line"} />
               ))}
