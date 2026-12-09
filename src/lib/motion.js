@@ -14,9 +14,11 @@ function heroParallax() {
     });
   });
 
-  each("[data-drift]", (el) => {
+  each("[data-hero-fold]", (el) => {
     animate(el, {
-      x: Number(el.dataset.drift),
+      rotateX: [0, 38],
+      y: [0, 60],
+      z: [0, -160],
       ease: "linear",
       autoplay: onScroll({ target: "#home", enter: "top top", leave: "top bottom", sync: true }),
     });
@@ -33,24 +35,34 @@ function heroParallax() {
   }
 }
 
-function mouseParallax(cleanups) {
-  if (!matchMedia("(pointer: fine)").matches) return;
+function heroTilt(cleanups) {
   const hero = document.getElementById("home");
-  if (!hero) return;
-  const layers = $("[data-mouse]", hero).map((el) => ({
-    depth: Number(el.dataset.mouse),
-    anim: createAnimatable(el, { x: 1200, y: 1200, ease: "out(4)" }),
-  }));
+  const tilt = hero?.querySelector("[data-hero-tilt]");
+  if (!tilt) return;
+  if (!matchMedia("(pointer: fine)").matches) {
+    const sway = animate(tilt, {
+      rotateY: [-9, 9],
+      rotateX: [4, -3],
+      duration: 5200,
+      ease: "inOutSine",
+      alternate: true,
+      loop: true,
+    });
+    cleanups.push(() => sway.pause());
+    return;
+  }
+  const anim = createAnimatable(tilt, { rotateX: 900, rotateY: 900, ease: "out(3)" });
   const move = (e) => {
     const r = hero.getBoundingClientRect();
     const nx = (e.clientX - r.left) / r.width - 0.5;
     const ny = (e.clientY - r.top) / r.height - 0.5;
-    layers.forEach(({ depth, anim }) => {
-      anim.x(nx * depth * 70);
-      anim.y(ny * depth * 70);
-    });
+    anim.rotateY(nx * 22);
+    anim.rotateX(-ny * 14);
   };
-  const leave = () => layers.forEach(({ anim }) => { anim.x(0); anim.y(0); });
+  const leave = () => {
+    anim.rotateX(0);
+    anim.rotateY(0);
+  };
   hero.addEventListener("pointermove", move);
   hero.addEventListener("pointerleave", leave);
   cleanups.push(() => {
@@ -75,10 +87,8 @@ function marqueeSpeed(cleanups) {
     boost *= 0.92;
     const target = dir * (1 + boost);
     rate += (target - rate) * 0.12;
-    const skew = Math.max(-9, Math.min(9, boost * dir * 1.6));
-    bands.forEach(({ band, anim }) => {
+    bands.forEach(({ anim }) => {
       anim.playbackRate = rate;
-      band.style.transform = Math.abs(skew) > 0.05 ? `skewX(${(-skew).toFixed(2)}deg)` : "";
     });
     if (boost > 0.02 || Math.abs(rate - dir) > 0.02) raf = requestAnimationFrame(tick);
     else raf = 0;
@@ -257,7 +267,7 @@ export function initMotion() {
   const cleanups = [];
   const scopes = [];
   let stopped = false;
-  const steps = [heroParallax, mouseParallax, marqueeSpeed, depthScroll, progressBar, reveals, words, sideScroll, timeline, skills, projects];
+  const steps = [heroParallax, heroTilt, marqueeSpeed, depthScroll, progressBar, reveals, words, sideScroll, timeline, skills, projects];
 
   queue.length = 0;
   steps.forEach((step) => queue.push(() => step(cleanups)));

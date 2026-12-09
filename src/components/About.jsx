@@ -3,7 +3,7 @@ import { JourneyTimeline } from "./JourneyTimeline";
 import { Note } from "./Note";
 
 const FACTS = [
-  { k: "Sekarang", v: "Kuliah D3 Manajemen Informatika di Politeknik Negeri Padang" },
+  { k: "Sekarang", v: "Kuliah di Politeknik Negeri Padang, Jurusan Teknologi Informasi, prodi D3 Manajemen Informatika" },
   { k: "Sering pakai", v: "Laravel, React, Go, dan belakangan Express.js" },
   { k: "Bisa diajak", v: "Magang, proyek freelance, atau ngobrol soal ngoding" },
 ];

@@ -1,53 +1,50 @@
 import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
 import { LanyardCard } from "./LanyardCard";
-import { HandArrow } from "./Note";
-import { PROJECTS, TECH_STACK } from "../data/content";
 import { downloadCV } from "../utils/downloadCV";
+
+function Name({ echo = false }) {
+  const line = echo ? "block" : "hero-line block";
+  return (
+    <>
+      <span className={echo ? "block" : "block overflow-hidden pb-[0.06em]"}>
+        <span className={line} style={{ "--i": 0 }}>
+          Gani
+        </span>
+      </span>
+      <span className={echo ? "block pl-[0.55em]" : "block overflow-hidden pb-[0.08em] pl-[0.55em]"}>
+        <span className={line} style={{ "--i": 1 }}>
+          Gustio<span className={echo ? "" : "text-iris"}>.</span>
+        </span>
+      </span>
+    </>
+  );
+}
 
 export function Hero({ onNavigate }) {
   return (
-    <section id="home" className="relative isolate min-h-[100svh] pb-16 pt-24 sm:pt-28 lg:pb-24">
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-        <div data-depth="0.12" className="absolute inset-x-0 -bottom-[2%]">
-          <p data-drift="-160" className="outline-text whitespace-nowrap pl-[4vw] text-[22vw] font-black leading-none tracking-[-0.06em]">
-            DEVELOPER
-          </p>
-        </div>
-        <div data-depth="0.55" className="absolute left-[3%] top-[17%] hidden sm:block">
-          <svg data-mouse="1.4" viewBox="0 0 40 40" className="hero-pop h-12 w-12 text-iris" style={{ "--i": 0 }}>
-            <path d="M20 2 L24 15 L37 12 L27 21 L35 33 L22 27 L17 39 L15 26 L2 27 L12 19 L5 7 L17 13 Z" fill="currentColor" />
-          </svg>
-        </div>
-        <div data-depth="0.35" className="absolute right-[38%] top-[13%] hidden lg:block">
-          <svg data-mouse="1" viewBox="0 0 120 30" className="hero-pop h-8 w-32 text-lime" style={{ "--i": 1 }} fill="none">
-            <path d="M2 18 C 14 2, 24 30, 38 14 S 62 2, 74 16 S 100 28, 118 10" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-          </svg>
-        </div>
-      </div>
-
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+    <section id="home" className="relative isolate min-h-[100svh] pb-16 pt-24 sm:pt-28 lg:flex lg:items-center lg:pb-24">
+      <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8">
         <div className="hero-fade max-w-3xl">
-          <p className="hero-pop font-hand text-2xl leading-none text-lime sm:text-3xl" style={{ rotate: "-3deg", "--i": 0 }}>
-            halo, saya
-          </p>
-
-          <h1 className="mt-2 text-[clamp(4.4rem,17vw,12.5rem)] font-black leading-[0.8] tracking-[-0.065em]">
-            <span className="block overflow-hidden pb-[0.06em]">
-              <span data-drift="-90" className="block">
-                <span className="hero-line block" style={{ "--i": 0 }}>Gani</span>
-              </span>
-            </span>
-            <span className="block overflow-hidden pb-[0.08em]">
-              <span data-drift="110" className="block pl-[0.55em]">
-                <span className="hero-line block" style={{ "--i": 1 }}>
-                  Gustio<span className="text-iris">.</span>
-                </span>
-              </span>
-            </span>
-          </h1>
+          <div className="hero-stage">
+            <div data-hero-fold className="hero-3d">
+              <div data-hero-tilt className="hero-3d relative">
+                <p className="hero-pop hero-near font-hand text-2xl leading-none text-lime sm:text-3xl" style={{ "--i": 0 }}>
+                  halo, saya
+                </p>
+                <div className="relative mt-2 text-[clamp(4.4rem,17vw,12.5rem)] font-black leading-[0.8] tracking-[-0.065em]">
+                  <p className="hero-echo pointer-events-none absolute inset-0 select-none" aria-hidden="true">
+                    <Name echo />
+                  </p>
+                  <h1 className="hero-face relative">
+                    <Name />
+                  </h1>
+                </div>
+              </div>
+            </div>
+          </div>
 
           <p className="mt-8 max-w-md text-lg leading-relaxed text-muted sm:text-xl">
-            <span className="font-semibold text-paper">Full stack developer.</span> Biasanya saya ngerjain backend pakai Laravel atau Go, terus nyambungin ke tampilan React. Hasilnya bisa langsung kamu coba di bawah.
+            <span className="font-semibold text-paper">Full stack developer.</span> Biasanya saya ngerjain backend pakai Laravel atau Go, terus nyambungin ke tampilan React.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -78,26 +75,6 @@ export function Hero({ onNavigate }) {
               <Download size={15} aria-hidden="true" /> Unduh CV
             </button>
           </div>
-
-          <dl className="mt-12 flex max-w-md gap-10 border-t border-line pt-6">
-            <div>
-              <dt className="text-xs text-muted">Proyek online</dt>
-              <dd className="mt-1 text-3xl font-extrabold tracking-tight">{PROJECTS.length}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">Teknologi</dt>
-              <dd className="mt-1 text-3xl font-extrabold tracking-tight">{TECH_STACK.length}+</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">Mulai ngoding</dt>
-              <dd className="mt-1 text-3xl font-extrabold tracking-tight">2023</dd>
-            </div>
-          </dl>
-
-          <p className="mt-10 hidden items-center gap-2 font-hand text-2xl text-lime lg:flex" aria-hidden="true">
-            proyek-proyeknya ada di bawah sini
-            <HandArrow dir="down" className="h-9 w-9" />
-          </p>
         </div>
       </div>
 
@@ -106,13 +83,6 @@ export function Hero({ onNavigate }) {
       <p className="mt-4 text-center font-hand text-xl text-lime lg:hidden" aria-hidden="true">
         tarik kartunya, ketuk dua kali buat balik
       </p>
-
-      <div className="pointer-events-none absolute right-[calc(7%+300px)] top-[300px] hidden flex-col items-end text-lime lg:flex xl:right-[calc(10%+300px)]" aria-hidden="true">
-        <span className="font-hand text-2xl leading-none" style={{ rotate: "-8deg" }}>
-          tarik aja, bebas! klik 2x buat balik
-        </span>
-        <HandArrow dir="right" hero className="mt-1 h-10 w-12" />
-      </div>
     </section>
   );
 }

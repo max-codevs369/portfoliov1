@@ -97,6 +97,37 @@
   -webkit-text-stroke: 1.5px rgb(244 239 230 / 0.09);
 }
 
+.hero-stage {
+  perspective: 1100px;
+  perspective-origin: 30% 40%;
+}
+.hero-3d {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.hero-face {
+  transform: translateZ(0);
+}
+.hero-near {
+  transform: translateZ(80px) rotate(-3deg);
+  transform-origin: left center;
+}
+.hero-echo {
+  color: transparent;
+  -webkit-text-stroke: 2px rgb(155 135 255 / 0.8);
+  transform: translate3d(0.05em, 0.05em, -180px);
+}
+.modal-panel {
+  scrollbar-width: none;
+}
+.modal-panel::-webkit-scrollbar {
+  display: none;
+}
+[role="log"] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
 .card-glare {
   background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.14), transparent 65%);
   mix-blend-mode: soft-light;
@@ -167,6 +198,9 @@
     animation: hero-line-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
     animation-delay: calc(80ms + var(--i, 0) * 120ms);
   }
+  .hero-echo {
+    animation: echo-in 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.45s backwards;
+  }
   .hero-pop {
     animation: hero-pop-in 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
     animation-delay: calc(500ms + var(--i, 0) * 110ms);
@@ -196,6 +230,13 @@
 @keyframes hero-line-in {
   from {
     transform: translateY(105%);
+  }
+}
+
+@keyframes echo-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -291,12 +332,6 @@
 }
 @keyframes item-in {
   from { opacity: 0; transform: translateY(18px); }
-}
-
-.marquee [data-wobble]:hover {
-  background: var(--color-ink);
-  color: var(--band-c);
-  -webkit-text-stroke-color: transparent;
 }
 
 @media (prefers-reduced-motion: no-preference) {

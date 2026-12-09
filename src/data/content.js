@@ -127,7 +127,7 @@ export const JOURNEY = [
   {
     period: "2026 — Sekarang",
     title: "Politeknik Negeri Padang",
-    place: "D3 Manajemen Informatika",
+    place: "Jurusan Teknologi Informasi · D3 Manajemen Informatika",
     desc: "Sekarang kuliah, sambil tetap ngerjain proyek sendiri di luar jam kuliah.",
     kind: "edu",
   },
