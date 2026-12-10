@@ -320,6 +320,6 @@ export default {
     sendMsg: "发送消息",
     made: "用 React 和 Express 亲手打造。",
     top: "回到顶部",
-    visits: { total: "访客 {n} 人", today: "今天 {n} 人", label: "独立访客，每人每 24 小时只计一次" },
+    visits: { today: () => "位访客今天来过", you: "也包括你 :)", label: "今天的访客人数，每人每天只计一次" },
   },
 };

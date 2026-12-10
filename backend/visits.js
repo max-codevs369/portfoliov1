@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export const WINDOW_S = 24 * 60 * 60;
+export const WINDOW_S = 26 * 60 * 60;
 const BOT = /bot|crawl|spider|slurp|lighthouse|headless|pagespeed|gtmetrix|pingdom|uptime|monitor|preview|facebookexternalhit|embedly|whatsapp|telegram|discord|slack|curl|wget|python|axios|node-fetch|undici|go-http|java\/|okhttp|postman/i;
 
 export const isBot = (ua) => !ua || ua.length < 20 || BOT.test(ua);
@@ -8,7 +8,7 @@ export const isBot = (ua) => !ua || ua.length < 20 || BOT.test(ua);
 // The calendar day in Western Indonesian Time, so "today" turns over at local midnight.
 export const dayKey = (now = Date.now()) => new Date(now + 7 * 3600e3).toISOString().slice(0, 10);
 
-// Only a salted hash is stored, never the address, and it expires after 24 hours.
+// Only a salted hash is stored, never the address, and it expires shortly after its day ends.
 export const fingerprint = (ip, ua, salt) => createHash("sha256").update(`${salt}|${ip}|${ua}`).digest("base64url").slice(0, 32);
 
 const SCRIPT = `
@@ -34,7 +34,7 @@ export function upstashStore({
       const res = await fetch(url, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify(["EVAL", SCRIPT, "3", `visit:${id}`, "visits:total", `visits:day:${day}`, count ? "1" : "0", String(WINDOW_S)]),
+        body: JSON.stringify(["EVAL", SCRIPT, "3", `visit:${day}:${id}`, "visits:total", `visits:day:${day}`, count ? "1" : "0", String(WINDOW_S)]),
         signal: AbortSignal.timeout(timeout),
       });
       const data = await res.json().catch(() => ({}));
@@ -54,9 +54,10 @@ export function memoryStore({ now = () => Date.now() } = {}) {
     async hit({ id, day, count }) {
       const t = now();
       let fresh = false;
-      if (count && !(seen.get(id) > t)) {
+      const key = `${day}:${id}`;
+      if (count && !(seen.get(key) > t)) {
         if (seen.size > 50000) seen.clear();
-        seen.set(id, t + WINDOW_S * 1000);
+        seen.set(key, t + WINDOW_S * 1000);
         total += 1;
         days.set(day, (days.get(day) || 0) + 1);
         fresh = true;

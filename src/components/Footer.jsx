@@ -4,38 +4,34 @@ import { SOCIALS } from "../data/content";
 import { useT } from "../i18n";
 import { visits } from "../lib/visits";
 
-function useCountUp(target, run) {
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    if (!run || !target) return;
-    let raf = 0;
-    const began = performance.now();
-    const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : Math.min(1400, 500 + Math.log10(target + 1) * 260);
-    const tick = (now) => {
-      const p = Math.min(1, (now - began) / duration);
-      setValue(Math.round(target * (1 - (1 - p) ** 3)));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target, run]);
-  return value;
-}
+const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-function Num({ text, n, fmt }) {
-  const [before, after] = text.split("{n}");
+// A small flip-clock odometer: every digit is a 0-9 strip that rolls into place once the footer is on screen.
+function Odometer({ value, run }) {
+  const text = String(value).padStart(3, "0");
+  const lead = text.length - String(value).length;
   return (
-    <>
-      {before}
-      <b className="font-bold tabular-nums text-paper">{fmt.format(n)}</b>
-      {after}
-    </>
+    <span className="flex gap-1" aria-hidden="true">
+      {[...text].map((d, i) => (
+        <span
+          key={text.length - i}
+          className={`relative block h-[1.55em] w-[1.1em] overflow-hidden rounded-lg border text-center text-2xl font-black leading-[1.55em] tabular-nums after:absolute after:inset-x-0 after:top-1/2 after:h-px after:bg-ink/70 sm:text-[1.7rem] ${i < lead ? "border-line bg-paper/[0.03] text-muted/30" : "border-lime/25 bg-lime/[0.08] text-lime"}`}
+        >
+          <span className="odo-strip block" style={{ transform: `translateY(${run ? -Number(d) * 10 : 0}%)`, transitionDelay: `${(text.length - 1 - i) * 110}ms` }}>
+            {DIGITS.map((n) => (
+              <span key={n} className="block h-[1.55em]">
+                {n}
+              </span>
+            ))}
+          </span>
+        </span>
+      ))}
+    </span>
   );
 }
 
 function VisitCounter() {
-  const dict = useT();
-  const t = dict.footer.visits;
+  const t = useT().footer.visits;
   const ref = useRef(null);
   const [data, setData] = useState(null);
   const [seen, setSeen] = useState(false);
@@ -52,28 +48,19 @@ function VisitCounter() {
     };
   }, []);
 
-  const total = useCountUp(data?.total || 0, seen);
-  const today = useCountUp(data?.today || 0, seen);
   if (failed) return null;
-  const fmt = new Intl.NumberFormat(dict.locale);
+  const today = data?.today || 0;
+  const shown = seen && !!data;
 
   return (
-    <p
-      ref={ref}
-      title={t.label}
-      className={`inline-flex h-8 items-center gap-2.5 rounded-full border border-line px-3.5 text-xs text-muted transition-opacity duration-500 sm:text-[13px] ${data ? "opacity-100" : "opacity-0"}`}
-    >
-      <span className="relative flex h-2 w-2" aria-hidden="true">
-        <span className="pulse-ring absolute inset-0 rounded-full bg-lime" />
-        <span className="relative h-2 w-2 rounded-full bg-lime" />
-      </span>
-      <span className="sr-only">{t.label}: </span>
-      <span aria-live="off">
-        <Num text={t.total} n={total} fmt={fmt} />
-        <span className="mx-2 text-line" aria-hidden="true">/</span>
-        <Num text={t.today} n={today} fmt={fmt} />
-      </span>
-    </p>
+    <div ref={ref} title={t.label} className={`flex items-center gap-3.5 transition-opacity duration-500 ${data ? "opacity-100" : "opacity-0"}`}>
+      <p className="sr-only">{`${today} ${t.today(today)}`}</p>
+      <Odometer value={today} run={shown} />
+      <div className="text-left" aria-hidden="true">
+        <p className="text-sm font-semibold leading-tight text-paper/85">{t.today(today)}</p>
+        <p className={`odo-note mt-0.5 font-hand text-lg leading-none text-lime ${shown ? "is-in" : ""}`}>{t.you}</p>
+      </div>
+    </div>
   );
 }
 
@@ -145,7 +132,7 @@ export function Footer() {
         </div>
 
         <div className="mt-6 flex flex-col-reverse items-center gap-4 border-t border-line pt-6 text-center sm:flex-row sm:justify-between sm:text-left">
-          <div className="flex flex-col items-center gap-3 sm:items-start">
+          <div className="flex flex-col items-center gap-5 sm:items-start">
             <VisitCounter />
             <p className="text-xs leading-relaxed text-muted sm:text-sm">
               © 2026 Gani Gustio. {t.made}

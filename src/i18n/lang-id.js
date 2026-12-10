@@ -320,6 +320,6 @@ export default {
     sendMsg: "Kirim pesan",
     made: "Dibuat sendiri dengan React & Express.",
     top: "Kembali ke atas",
-    visits: { total: "{n} pengunjung", today: "{n} hari ini", label: "Pengunjung unik, setiap orang dihitung sekali per 24 jam" },
+    visits: { today: () => "orang mampir hari ini", you: "termasuk kamu :)", label: "Jumlah pengunjung hari ini, setiap orang dihitung sekali per hari" },
   },
 };

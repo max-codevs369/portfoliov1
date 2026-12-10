@@ -504,3 +504,22 @@
     animation: none;
   }
 }
+
+.odo-strip {
+  transition: transform 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.odo-note {
+  opacity: 0;
+  transform: translateY(4px) rotate(-3deg);
+  transition: opacity 0.5s ease 0.9s, transform 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) 0.9s;
+}
+.odo-note.is-in {
+  opacity: 1;
+  transform: rotate(-3deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .odo-strip,
+  .odo-note {
+    transition: none;
+  }
+}

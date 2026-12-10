@@ -320,6 +320,6 @@ export default {
     sendMsg: "メッセージを送る",
     made: "React と Express で自作しました。",
     top: "トップに戻る",
-    visits: { total: "訪問者 {n} 人", today: "今日 {n} 人", label: "ユニーク訪問者（1人につき24時間に1回カウント）" },
+    visits: { today: () => "人が今日訪れました", you: "あなたも含めて :)", label: "今日の訪問者数（1人につき1日1回カウント）" },
   },
 };

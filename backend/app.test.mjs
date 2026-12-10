@@ -164,7 +164,7 @@ const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebK
 const visit = (base, ua = CHROME, ip = "203.0.113.7", headers = {}) =>
   fetch(`${base}/api/visit`, { method: "POST", headers: { "User-Agent": ua, "X-Forwarded-For": ip, ...headers } }).then(async (r) => ({ status: r.status, ...(await r.json()) }));
 
-test("a visitor is counted once per 24 hours, not per refresh", async () => {
+test("a visitor is counted once per day, not per refresh", async () => {
   let clock = Date.parse("2026-12-10T05:00:00Z");
   const now = () => clock;
   await withServer(async () => {}, async (base) => {
@@ -173,11 +173,12 @@ test("a visitor is counted once per 24 hours, not per refresh", async () => {
     for (let i = 0; i < 3; i++) assert.equal((await visit(base)).total, 1);
     assert.equal((await visit(base, IPHONE)).total, 2);
     assert.equal((await visit(base, CHROME, "198.51.100.4")).total, 3);
-    clock += 23 * 3600e3;
-    assert.equal((await visit(base)).counted, false);
+    clock += 11 * 3600e3;
+    assert.equal((await visit(base)).counted, false, "23:00 WIB, same day");
     clock += 2 * 3600e3;
     const back = await visit(base);
-    assert.deepEqual([back.total, back.today, back.counted], [4, 1, true]);
+    assert.deepEqual([back.total, back.today, back.counted], [4, 1, true], "01:00 WIB, new day");
+    assert.equal((await visit(base)).counted, false);
   }, { visits: memoryStore({ now }), now });
 });
 
@@ -216,7 +217,7 @@ test("upstash store sends one atomic script and parses the counts", async () => 
     assert.deepEqual(r, { total: 42, today: 7, fresh: true });
     const body = JSON.parse(calls[0].init.body);
     assert.equal(calls[0].init.headers.Authorization, "Bearer t0k");
-    assert.deepEqual(body.slice(0, 1).concat(body.slice(2)), ["EVAL", "3", "visit:abc", "visits:total", "visits:day:2026-12-10", "1", "86400"]);
+    assert.deepEqual(body.slice(0, 1).concat(body.slice(2)), ["EVAL", "3", "visit:2026-12-10:abc", "visits:total", "visits:day:2026-12-10", "1", "93600"]);
     assert.equal(upstashStore({ url: "", token: "" }), null);
   } finally {
     globalThis.fetch = real;

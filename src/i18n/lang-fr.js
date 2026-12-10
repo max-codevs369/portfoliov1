@@ -320,6 +320,6 @@ export default {
     sendMsg: "Envoyer un message",
     made: "Fait par moi avec React et Express.",
     top: "Retour en haut",
-    visits: { total: "{n} visiteurs", today: "{n} aujourd'hui", label: "Visiteurs uniques, chacun compté une fois toutes les 24 heures" },
+    visits: { today: (n) => (n === 1 ? "visiteur aujourd'hui" : "visiteurs aujourd'hui"), you: "toi compris :)", label: "Visiteurs du jour, chaque personne comptée une fois par jour" },
   },
 };
