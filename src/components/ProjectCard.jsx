@@ -95,8 +95,8 @@ export function ProjectCard({ project, index, total, onOpen }) {
             </span>
           </div>
 
-          <div data-z="34" style={{ "--z": 34 }} className="relative m-3 mt-0 overflow-hidden rounded-[22px] bg-soot lg:m-3 lg:ml-0">
-            <div className="absolute inset-x-0 top-0 z-10 flex items-center gap-1.5 bg-ink/80 px-4 py-2.5 backdrop-blur" aria-hidden="true">
+          <div data-z="34" style={{ "--z": 34 }} className="shot-frame relative m-3 mt-0 overflow-hidden rounded-[22px] bg-soot lg:m-3 lg:ml-0">
+            <div className="absolute inset-x-0 top-0 z-10 flex items-center gap-1.5 bg-ink px-4 py-2.5" aria-hidden="true">
               <span className="h-2.5 w-2.5 rounded-full bg-line" />
               <span className="h-2.5 w-2.5 rounded-full bg-line" />
               <span className="h-2.5 w-2.5 rounded-full bg-line" />
@@ -106,6 +106,7 @@ export function ProjectCard({ project, index, total, onOpen }) {
               <ProjectShot project={project} parallax sizes="(min-width: 1024px) 640px, 94vw" className="transition-transform duration-700 group-hover:scale-[1.22]" />
             </div>
             <span className="card-glare pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+            <span className="pointer-events-none absolute -inset-px z-20 rounded-[23px] shadow-[inset_0_0_0_3px_var(--color-coal)]" aria-hidden="true" />
           </div>
         </div>
       </article>

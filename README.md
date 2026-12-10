@@ -34,7 +34,7 @@ npm run build
 
 ## Kontak
 
-- Email: ghani170807@gmail.com
+- Email: ghanigustio28@gmail.com
 - Instagram: [@ganzeventeen](https://instagram.com/ganzeventeen)
 - LinkedIn: [Gani Gustio](https://www.linkedin.com/in/gani-gustioa75a393b6)
 

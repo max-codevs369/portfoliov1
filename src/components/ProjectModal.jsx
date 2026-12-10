@@ -62,11 +62,13 @@ export function ProjectModal({ project, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-title"
-        className="modal-panel relative max-h-[94svh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-t-[28px] border border-line bg-coal shadow-2xl sm:rounded-[28px]"
+        className="modal-panel relative isolate w-full max-w-3xl overflow-hidden rounded-t-[28px] bg-coal shadow-2xl sm:rounded-[28px]"
         style={{ "--accent": project.accent }}
       >
-        <div className="relative aspect-[16/9]">
-          <div className="absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_bottom,#000_35%,transparent_92%)]">
+        <span className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] border border-line shadow-[inset_0_0_0_3px_var(--color-coal)]" aria-hidden="true" />
+        <div className="modal-scroll max-h-[94svh] overflow-y-auto overscroll-contain">
+        <div className="relative m-2 aspect-[16/9] sm:m-2.5">
+          <div className="absolute inset-0 overflow-hidden rounded-t-[22px] [mask-image:linear-gradient(to_bottom,#000_35%,transparent_92%)]">
             <ProjectShot project={project} sizes="(min-width: 1024px) 640px, 94vw" eager className="modal-shot" />
           </div>
           <button
@@ -146,6 +148,7 @@ export function ProjectModal({ project, onClose }) {
           </div>
         </div>
       </div>
+        </div>
     </div>
   );
 }

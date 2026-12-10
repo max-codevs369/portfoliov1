@@ -3,7 +3,7 @@ import express from "express";
 import { waitUntil } from "@vercel/functions";
 
 const SITE = process.env.SITE_URL || "https://ganigustio.vercel.app";
-const INBOX = process.env.CONTACT_INBOX || "ghani170807@gmail.com";
+const INBOX = process.env.CONTACT_INBOX || "ghanigustio28@gmail.com";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const WINDOW_MS = 10 * 60 * 1000;
 const LIMIT = 5;
