@@ -406,7 +406,7 @@ export function createGame(canvas, { onHud, onEnd }) {
   const reset = () => {
     lv = buildLevel();
     spawn = { ...lv.start };
-    p = { x: spawn.x, y: spawn.y, vx: 0, vy: 0, ground: true, coyote: 0, face: 1, sx: 1, sy: 1, inv: 0, run: 0 };
+    p = { x: spawn.x, y: spawn.y, vx: 0, vy: 0, ground: true, coyote: 0, face: 1, sx: 1, sy: 1, inv: 0, run: 0, cut: false };
     camX = 0;
     time = 0;
     lives = 3;
@@ -535,6 +535,7 @@ export function createGame(canvas, { onHud, onEnd }) {
       jumpBuffer -= dt;
       if (jumpBuffer > 0 && p.coyote > 0) {
         p.vy = -700;
+        p.cut = true;
         p.coyote = 0;
         jumpBuffer = 0;
         p.sx = 0.75;
@@ -543,7 +544,11 @@ export function createGame(canvas, { onHud, onEnd }) {
         sfx("jump");
         burst(p.x + PW / 2, p.y + PH, PAL.g, 4, 70);
       }
-      if (!keys.jump && p.vy < -280) p.vy = -280;
+      if (p.cut && !keys.jump && p.vy < -280) {
+        p.vy = -280;
+        p.cut = false;
+      }
+      if (p.vy >= 0) p.cut = false;
       p.vy = Math.min(900, p.vy + 2000 * dt);
       moveX(p.vx * dt);
       moveY(p.vy * dt);
@@ -554,6 +559,8 @@ export function createGame(canvas, { onHud, onEnd }) {
         s.squash = Math.max(0, s.squash - dt * 4);
         if (p.vy >= 0 && overlap(p, s.x, s.y, s.w, s.h)) {
           p.vy = -1120;
+          p.cut = false;
+          jumpBuffer = 0;
           p.ground = false;
           p.coyote = 0;
           s.squash = 1;
@@ -622,6 +629,7 @@ export function createGame(canvas, { onHud, onEnd }) {
           b.dead = 0.001;
           stomps += 1;
           p.vy = keys.jump ? -620 : -460;
+          p.cut = false;
           shake = 0.12;
           sfx("stomp");
           burst(b.x + b.w / 2, b.y + b.h / 2, PAL.p, 10, 180);
@@ -773,7 +781,7 @@ export function createGame(canvas, { onHud, onEnd }) {
     for (const s of lv.springs) {
       const x = Math.round(s.x / 2) - camW;
       const base = Math.round((s.y + s.h) / 2);
-      const h = s.squash > 0.3 ? 4 : 7;
+      const h = s.squash > 0.75 ? 4 : s.squash > 0.3 ? 11 : 7;
       rect(x + 1, base - 1, 10, 1, PAL.k);
       for (let i = 0; i < h - 2; i++) rect(x + (i % 2 ? 3 : 6), base - 2 - i, 3, 1, PAL.g);
       rect(x, base - h, 12, 2, PAL.i);
@@ -889,6 +897,14 @@ export function createGame(canvas, { onHud, onEnd }) {
 
   return {
     start() {
+      if (!muted) {
+        try {
+          audio ??= new AudioContext();
+          audio.resume();
+        } catch {
+          audio = null;
+        }
+      }
       reset();
       state = "playing";
       hud();

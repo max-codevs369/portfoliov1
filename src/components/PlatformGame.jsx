@@ -22,24 +22,63 @@ function save(key, v) {
   return true;
 }
 
-function Pad({ label, icon: Icon, k, game, className = "" }) {
-  const set = (down) => (e) => {
-    e.preventDefault();
-    game.current?.press(k, down);
+function Controls({ game }) {
+  const touches = useRef(new Map());
+  const [lit, setLit] = useState({});
+
+  const sync = () => {
+    const on = { left: false, right: false, jump: false };
+    touches.current.forEach((k) => k && (on[k] = true));
+    for (const k of Object.keys(on)) game.current?.press(k, on[k]);
+    setLit(on);
   };
-  return (
-    <button
-      type="button"
+
+  const keyAt = (e) => document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-pad]")?.dataset.pad ?? null;
+
+  const down = (e) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    touches.current.set(e.pointerId, keyAt(e));
+    sync();
+  };
+  const move = (e) => {
+    if (!touches.current.has(e.pointerId)) return;
+    const k = keyAt(e);
+    if (touches.current.get(e.pointerId) === k) return;
+    touches.current.set(e.pointerId, k);
+    sync();
+  };
+  const up = (e) => {
+    touches.current.delete(e.pointerId);
+    sync();
+  };
+
+  const pad = (k, label, Icon, extra = "") => (
+    <span
+      data-pad={k}
+      role="img"
       aria-label={label}
-      onPointerDown={set(true)}
-      onPointerUp={set(false)}
-      onPointerLeave={set(false)}
-      onPointerCancel={set(false)}
-      onContextMenu={(e) => e.preventDefault()}
-      className={`pixel-btn flex h-14 w-14 touch-none select-none items-center justify-center border-2 border-paper bg-ink text-paper active:translate-y-1 active:bg-iris active:text-ink ${className}`}
+      className={`pixel-btn flex h-16 items-center justify-center border-2 border-paper ${lit[k] ? "translate-y-1 bg-iris text-ink shadow-none" : "bg-ink text-paper"} ${extra}`}
     >
-      <Icon size={22} aria-hidden="true" />
-    </button>
+      <Icon size={24} aria-hidden="true" />
+    </span>
+  );
+
+  return (
+    <div
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+      onContextMenu={(e) => e.preventDefault()}
+      className="flex touch-none select-none items-center justify-between gap-3 bg-[#120e24] p-3 [-webkit-touch-callout:none]"
+    >
+      <div className="flex gap-3">
+        {pad("left", "Kiri", ArrowLeft, "w-16")}
+        {pad("right", "Kanan", ArrowRight, "w-16")}
+      </div>
+      {pad("jump", "Lompat", ArrowUp, "w-28")}
+    </div>
   );
 }
 
@@ -48,6 +87,7 @@ export function PlatformGame() {
   const canvas = useRef(null);
   const game = useRef(null);
   const loading = useRef(null);
+  const frame = useRef(null);
   const [phase, setPhase] = useState("idle");
   const [hud, setHud] = useState({ coins: 0, total: 0, lives: 3, time: 0 });
   const [result, setResult] = useState(null);
@@ -103,6 +143,7 @@ export function PlatformGame() {
     setResult(null);
     setPhase("playing");
     g.start();
+    if (matchMedia("(pointer: coarse)").matches) requestAnimationFrame(() => frame.current?.scrollIntoView({ block: "end", behavior: "smooth" }));
   };
 
   const toggleMute = () => {
@@ -126,7 +167,7 @@ export function PlatformGame() {
           Lari, lompat, injak bug-nya dari atas, dan kumpulin commit sebanyak-banyaknya sampai bendera LIVE. Pakai panah atau A/D buat jalan, spasi buat lompat.
         </SectionHeading>
 
-        <div data-reveal className="pixel-frame relative bg-ink p-2 sm:p-3">
+        <div ref={frame} data-reveal className="pixel-frame relative scroll-mb-6 bg-ink p-2 [touch-action:manipulation] sm:p-3">
           <div className={`${px} flex items-center justify-between gap-3 bg-[#120e24] px-3 py-3 text-[10px] leading-none text-paper sm:px-5 sm:text-xs`}>
             <span role="img" className="flex items-center gap-1" aria-label={`Nyawa ${hud.lives}`}>
               {[0, 1, 2].map((i) => (
@@ -150,7 +191,7 @@ export function PlatformGame() {
             </span>
           </div>
 
-          <div className="crt relative h-[22rem] overflow-hidden bg-[#0d0a1a] sm:h-[30rem]">
+          <div className="crt relative h-[16rem] overflow-hidden bg-[#0d0a1a] sm:h-[30rem]">
             <canvas
               ref={canvas}
               tabIndex={playing ? 0 : -1}
@@ -197,12 +238,8 @@ export function PlatformGame() {
           </div>
 
           {playing && (
-            <div className="hidden items-center justify-between bg-[#120e24] p-3 pointer-coarse:flex">
-              <div className="flex gap-3">
-                <Pad label="Kiri" icon={ArrowLeft} k="left" game={game} />
-                <Pad label="Kanan" icon={ArrowRight} k="right" game={game} />
-              </div>
-              <Pad label="Lompat" icon={ArrowUp} k="jump" game={game} className="w-24 bg-iris text-ink" />
+            <div className="hidden pointer-coarse:block">
+              <Controls game={game} />
             </div>
           )}
         </div>

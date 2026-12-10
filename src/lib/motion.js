@@ -82,15 +82,16 @@ function marqueeSpeed(cleanups) {
   let boost = 0;
   let dir = 1;
   let rate = 1;
+  let slow = 1;
   let raf = 0;
   const tick = () => {
     boost *= 0.92;
-    const target = dir * (1 + boost);
+    const target = dir * (1 + boost) * slow;
     rate += (target - rate) * 0.12;
     bands.forEach(({ anim }) => {
       anim.playbackRate = rate;
     });
-    if (boost > 0.02 || Math.abs(rate - dir) > 0.02) raf = requestAnimationFrame(tick);
+    if (boost > 0.02 || Math.abs(rate - dir * slow) > 0.01) raf = requestAnimationFrame(tick);
     else raf = 0;
   };
   const onScroll = () => {
@@ -103,8 +104,23 @@ function marqueeSpeed(cleanups) {
     boost = Math.min(6, Math.max(boost, (Math.abs(dy) / dt) * 2.2));
     if (!raf) raf = requestAnimationFrame(tick);
   };
+  const hover = (v) => (e) => {
+    if (e.pointerType !== "mouse") return;
+    slow = v;
+    if (!raf) raf = requestAnimationFrame(tick);
+  };
+  const enter = hover(0.18);
+  const leave = hover(1);
+  bands.forEach(({ band }) => {
+    band.addEventListener("pointerenter", enter);
+    band.addEventListener("pointerleave", leave);
+  });
   addEventListener("scroll", onScroll, { passive: true });
   cleanups.push(() => {
+    bands.forEach(({ band }) => {
+      band.removeEventListener("pointerenter", enter);
+      band.removeEventListener("pointerleave", leave);
+    });
     removeEventListener("scroll", onScroll);
     cancelAnimationFrame(raf);
   });

@@ -21,9 +21,9 @@ function Item({ name }) {
 export function TechMarquee() {
   const names = TECH_STACK.map((t) => t.name);
   return (
-    <div className="relative z-10 border-y border-line py-6 sm:py-8">
+    <div className="relative z-10 border-y border-line sm:py-1">
       <p className="sr-only">Teknologi yang saya pakai: {names.join(", ")}</p>
-      <div data-band="1" className="marquee relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)]">
+      <div data-band="1" className="marquee relative overflow-hidden py-7 [mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)]">
         <div className="marquee-track flex w-max">
           {[0, 1].map((copy) => (
             <ul key={copy} className="flex shrink-0 items-center" aria-hidden="true">
