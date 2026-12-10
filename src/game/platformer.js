@@ -691,6 +691,7 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
   let lv = null;
   let p = null;
   let camX = 0;
+  let camT = 0;
   let time = 0;
   let lives = 3;
   let stomps = 0;
@@ -773,7 +774,7 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
     levelImg = bakeLevel(lv, art);
     spawn = { ...lv.start };
     p = newPlayer();
-    camX = 0;
+    camX = camT = 0;
     got = 0;
     parts.length = 0;
     pops.length = 0;
@@ -839,7 +840,7 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
       return;
     }
     Object.assign(p, { x: spawn.x, y: spawn.y, vx: 0, vy: 0, inv: 1.4, power: 0, combo: 0, mover: null });
-    camX = Math.max(0, Math.min(lv.W * T - viewW, p.x - viewW * 0.38));
+    camX = camT = Math.max(0, Math.min(lv.W * T - viewW, p.x - viewW * 0.38));
   };
 
   const reachGoal = () => {
@@ -1297,9 +1298,11 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
     shake = Math.max(0, shake - dt);
     flash = Math.max(0, flash - dt);
 
-    const lead = p.face * 40;
-    const target = Math.max(0, Math.min(lv.W * T - viewW, p.x + lead - viewW * 0.38));
-    camX += (target - camX) * Math.min(1, dt * 5);
+    const ride = p.ground && Math.abs(p.vx) < 20 && p.mover;
+    const fx = ride ? p.x - ride.x + ride.bx : p.x;
+    camT = Math.max(0, Math.min(lv.W * T - viewW, fx + p.face * 40 - viewW * 0.38));
+    camX += (camT - camX) * Math.min(1, dt * 5);
+    if (Math.abs(camT - camX) < 0.25) camX = camT;
     hud();
   };
 
@@ -1376,7 +1379,18 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
     const w = Math.max(8, Math.round(12 * p.sx));
     const h = Math.max(10, Math.round(16 * p.sy));
     const m = p.ground && p.mover;
-    const cx = (m ? Math.round(m.x / 2) + Math.round((p.x - m.x + PW / 2) / 2) : Math.round((p.x + PW / 2) / 2)) - cam;
+    let cx;
+    if (m) {
+      const off = (p.x - m.x + PW / 2) / 2;
+      if (p.rideM !== m || Math.abs(off - p.ride) > 0.75) {
+        p.rideM = m;
+        p.ride = Math.round(off);
+      }
+      cx = Math.round((m.x - camX) / 2) + p.ride;
+    } else {
+      p.rideM = null;
+      cx = Math.round((p.x + PW / 2 - camX) / 2);
+    }
     const by = m ? Math.round(m.y / 2) : Math.round((p.y + PH) / 2);
     rect(cx - 5, by, 10, 1, "rgba(0,0,0,0.35)");
     drawHero(img, cx, by, w, h);
@@ -1395,7 +1409,7 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
     const vis = (x, w = 16) => x + w > -4 && x < VW + 4;
 
     for (const m of lv.movers) {
-      const x = Math.round(m.x / 2) - cam;
+      const x = Math.round((m.x - camX) / 2);
       const w = m.w / 2;
       if (!vis(x, w)) continue;
       const y = Math.round(m.y / 2);
