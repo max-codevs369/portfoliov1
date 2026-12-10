@@ -136,6 +136,26 @@ function depthScroll() {
   });
 }
 
+function tiltIn() {
+  each("[data-tilt-in]", (el) => {
+    animate(el, {
+      rotateX: [32, 0],
+      scale: [0.9, 1],
+      ease: "outQuad",
+      autoplay: onScroll({ target: el, enter: "bottom top", leave: "center+=10% center", sync: 0.6 }),
+    });
+  });
+  each("[data-footer-rise]", (el) => {
+    animate(el, {
+      rotateX: [-55, 0],
+      y: [90, 0],
+      opacity: [0.2, 1],
+      ease: "outQuad",
+      autoplay: onScroll({ target: el, enter: "bottom top", leave: "bottom bottom", sync: 0.5 }),
+    });
+  });
+}
+
 function progressBar() {
   const bar = document.querySelector(".scroll-progress");
   if (!bar) return;
@@ -283,7 +303,7 @@ export function initMotion() {
   const cleanups = [];
   const scopes = [];
   let stopped = false;
-  const steps = [heroParallax, heroTilt, marqueeSpeed, depthScroll, progressBar, reveals, words, sideScroll, timeline, skills, projects];
+  const steps = [heroParallax, heroTilt, marqueeSpeed, depthScroll, tiltIn, progressBar, reveals, words, sideScroll, timeline, skills, projects];
 
   queue.length = 0;
   steps.forEach((step) => queue.push(() => step(cleanups)));

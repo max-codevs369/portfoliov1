@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
-import { NAV_ITEMS } from "../data/content";
+import { ArrowUpRight } from "lucide-react";
+import { NAV_ITEMS, SOCIALS } from "../data/content";
+
+const SOCIAL_LINKS = [
+  { href: SOCIALS.github, label: "GitHub" },
+  { href: SOCIALS.linkedin, label: "LinkedIn" },
+  { href: SOCIALS.instagram, label: "Instagram" },
+];
 
 export function Navbar({ active, onNavigate }) {
   const [open, setOpen] = useState(false);
@@ -13,6 +19,22 @@ export function Navbar({ active, onNavigate }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    root.classList.add("locked");
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    const wide = matchMedia("(min-width: 768px)");
+    const onWide = () => wide.matches && setOpen(false);
+    addEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
+    return () => {
+      root.classList.remove("locked");
+      removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+    };
+  }, [open]);
+
   const go = (e, id) => {
     e.preventDefault();
     setOpen(false);
@@ -20,11 +42,13 @@ export function Navbar({ active, onNavigate }) {
   };
 
   const links = NAV_ITEMS.filter((n) => n.id !== "home" && n.id !== "contact");
+  const solid = scrolled || open;
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${scrolled || open ? "bg-ink/90 backdrop-blur-md" : "bg-transparent"}`}>
-      <div className="scroll-progress absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-iris" />
-      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8" aria-label="Navigasi utama">
+    <header className={`nav-shell fixed inset-x-0 top-0 z-50 ${open ? "is-open" : ""}`}>
+      <div className={`nav-glass absolute inset-x-0 top-0 h-16 ${solid ? "opacity-100" : "opacity-0"}`} aria-hidden="true" />
+      <div className="scroll-progress absolute inset-x-0 top-[62px] z-20 h-[2px] origin-left scale-x-0 bg-iris" />
+      <nav className="relative z-10 mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8" aria-label="Navigasi utama">
         <a href="#home" onClick={(e) => go(e, "home")} className="text-lg font-black tracking-[-0.04em]">
           Gani Gustio<span className="text-iris">.</span>
         </a>
@@ -57,30 +81,50 @@ export function Navbar({ active, onNavigate }) {
 
         <button
           type="button"
-          className="-mr-2 p-2 text-paper md:hidden"
+          className="burger -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-paper md:hidden"
           onClick={() => setOpen((o) => !o)}
           aria-label={open ? "Tutup menu" : "Buka menu"}
           aria-expanded={open}
           aria-controls="menu-ponsel"
         >
-          {open ? <X size={24} /> : <Menu size={24} />}
+          <span className="burger-lines" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
         </button>
       </nav>
 
-      {open && (
-        <div id="menu-ponsel" className="flex flex-col gap-1 border-t border-line px-5 pb-6 pt-3 md:hidden">
-          {NAV_ITEMS.filter((n) => n.id !== "home").map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              onClick={(e) => go(e, item.id)}
-              className={`py-2 text-3xl font-black tracking-[-0.04em] ${active === item.id ? "text-iris" : "text-paper"}`}
-            >
-              {item.label}
+      <div id="menu-ponsel" inert={!open} className="mobile-menu fixed inset-0 z-0 flex flex-col px-5 pb-8 pt-24 md:hidden">
+        <ol className="flex flex-col">
+          {NAV_ITEMS.filter((n) => n.id !== "home").map((item, i) => (
+            <li key={item.id} className="menu-item overflow-hidden" style={{ "--i": i }}>
+              <a
+                href={`#${item.id}`}
+                onClick={(e) => go(e, item.id)}
+                aria-current={active === item.id ? "true" : undefined}
+                className={`menu-link flex items-baseline gap-4 border-b border-line/70 py-3 text-[clamp(2rem,10vw,2.75rem)] font-black leading-none tracking-[-0.045em] ${
+                  active === item.id ? "text-iris" : "text-paper"
+                }`}
+              >
+                <span className="w-7 font-mono text-xs font-semibold tracking-normal text-muted">{String(i + 1).padStart(2, "0")}</span>
+                {item.label}
+                {active === item.id && <span className="ml-auto h-2.5 w-2.5 self-center rounded-full bg-lime" aria-hidden="true" />}
+              </a>
+            </li>
+          ))}
+        </ol>
+        <div className="menu-item mt-auto flex flex-wrap items-center gap-x-5 gap-y-3 pt-8" style={{ "--i": 7 }}>
+          {SOCIAL_LINKS.map(({ href, label }) => (
+            <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-muted">
+              {label} <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           ))}
+          <a href={`mailto:${SOCIALS.email}`} className="w-full truncate font-hand text-2xl text-lime">
+            {SOCIALS.email}
+          </a>
         </div>
-      )}
+      </div>
     </header>
   );
 }

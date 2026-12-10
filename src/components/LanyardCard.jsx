@@ -180,10 +180,10 @@ export function LanyardCard({ className = "" }) {
         >
           Balik kartu ID
         </button>
-        <span ref={restRope} className="pointer-events-none absolute -left-1.5 top-0 h-[var(--L)] w-3 rounded-full bg-iris" aria-hidden="true" />
+        <span ref={restRope} className="strap-rest pointer-events-none absolute -left-1.5 top-0 h-[var(--L)] w-3 rounded-full" aria-hidden="true" />
         <svg ref={rope} style={{ display: "none" }} className="pointer-events-none absolute left-0 top-0 overflow-visible" width="1" height="1" aria-hidden="true">
           <path ref={strap} d="M0 0 L0 260" fill="none" stroke="#9b87ff" strokeWidth="12" strokeLinecap="round" />
-          <path ref={stitch} d="M0 0 L0 260" fill="none" stroke="#0c0b0a" strokeOpacity="0.45" strokeWidth="1.5" className="strap" />
+          <path ref={stitch} d="M0 0 L0 260" fill="none" stroke="#0c0b0a" strokeOpacity="0.6" strokeWidth="3.4" strokeLinecap="round" className="strap" />
         </svg>
         <div
           ref={card}

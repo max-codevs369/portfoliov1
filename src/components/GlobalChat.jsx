@@ -166,7 +166,7 @@ export function GlobalChat() {
       </div>
 
       {!nameConfirmed ? (
-        <form onSubmit={confirmName} className="flex h-[28rem] flex-col items-center justify-center gap-5 p-6 text-center">
+        <form onSubmit={confirmName} className="flex h-[26rem] flex-col items-center justify-center gap-5 p-6 text-center sm:h-[28rem]">
           <Avatar name={username || "?"} id={deviceId} size="h-16 w-16 text-xl" />
           <div>
             <p className="text-lg font-bold">Mau dipanggil siapa?</p>
@@ -195,7 +195,7 @@ export function GlobalChat() {
               role="log"
               aria-label="Pesan chat"
               tabIndex={0}
-              className="h-[24rem] overflow-y-auto overscroll-contain px-4 py-4"
+              className="h-[22rem] touch-pan-y overflow-y-auto px-4 py-4 sm:h-[24rem] md:overscroll-contain"
             >
               {loading && <p className="pt-10 text-center text-sm text-muted">Lagi ngambil obrolan...</p>}
               {!loading && all.length === 0 && <p className="pt-10 text-center text-sm text-muted">Masih sepi. Sapa duluan, yuk!</p>}

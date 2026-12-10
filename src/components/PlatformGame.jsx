@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUp, Heart, Play, RotateCcw, Trophy, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUp, Coffee, Heart, Pause, Play, RotateCcw, Trophy, Volume2, VolumeX } from "lucide-react";
 import { SectionHeading } from "./SectionHeading";
 
 const BEST_KEY = "lari-deploy-best";
@@ -89,7 +89,7 @@ export function PlatformGame() {
   const loading = useRef(null);
   const frame = useRef(null);
   const [phase, setPhase] = useState("idle");
-  const [hud, setHud] = useState({ coins: 0, total: 0, lives: 3, time: 0 });
+  const [hud, setHud] = useState({ coins: 0, total: 0, lives: 3, time: 0, score: 0, stage: 1, stages: 2, power: false });
   const [result, setResult] = useState(null);
   const [best, setBest] = useState(0);
   const [muted, setMuted] = useState(false);
@@ -103,6 +103,7 @@ export function PlatformGame() {
       setMuted(m);
       game.current = createGame(canvas.current, {
         onHud: setHud,
+        onPause: (paused) => setPhase(paused ? "paused" : "playing"),
         onEnd: (s) => {
           const prev = Number(read(BEST_KEY)) || 0;
           const record = s.score > prev;
@@ -124,7 +125,8 @@ export function PlatformGame() {
         if (entries.some((e) => e.isIntersecting)) {
           io.disconnect();
           setNear(true);
-          load();
+          if (window.requestIdleCallback) requestIdleCallback(() => load(), { timeout: 1500 });
+          else setTimeout(load, 200);
         }
       },
       { rootMargin: "300px" }
@@ -146,6 +148,9 @@ export function PlatformGame() {
     if (matchMedia("(pointer: coarse)").matches) requestAnimationFrame(() => frame.current?.scrollIntoView({ block: "end", behavior: "smooth" }));
   };
 
+  const resume = () => game.current?.resume();
+  const pause = () => game.current?.pause();
+
   const toggleMute = () => {
     const m = !muted;
     setMuted(m);
@@ -154,6 +159,7 @@ export function PlatformGame() {
   };
 
   const playing = phase === "playing";
+  const live = playing || phase === "paused";
 
   return (
     <section
@@ -164,7 +170,7 @@ export function PlatformGame() {
     >
       <div className="mx-auto max-w-5xl">
         <SectionHeading label="Main sebentar" title="Antar kodenya sampai live.">
-          Lari, lompat, injak bug-nya dari atas, dan kumpulin commit sebanyak-banyaknya sampai bendera LIVE. Pakai panah atau A/D buat jalan, spasi buat lompat.
+          Dua stage, dari staging sampai produksi. Injak bug dari atas berturut-turut buat combo, minum kopi biar ngebut dan kebal, dan tekan lompat sekali lagi di udara buat lompat ganda. Panah atau A/D buat jalan, spasi buat lompat, P buat jeda.
         </SectionHeading>
 
         <div ref={frame} data-reveal className="pixel-frame relative scroll-mb-6 bg-ink p-2 [touch-action:manipulation] sm:p-3">
@@ -174,17 +180,29 @@ export function PlatformGame() {
                 <Heart key={i} size={14} aria-hidden="true" className={i < hud.lives ? "fill-[#f472b6] text-[#f472b6]" : "text-line"} />
               ))}
             </span>
+            <span className="hidden text-muted md:inline">
+              STAGE <span className="text-paper">{hud.stage}/{hud.stages}</span>
+            </span>
             <span>
-              COMMIT <span className="text-lime tabular-nums">{String(hud.coins).padStart(2, "0")}</span>
+              <span className="hidden sm:inline">COMMIT </span>
+              <span className="sm:hidden">C </span>
+              <span className="text-lime tabular-nums">{String(hud.coins).padStart(2, "0")}</span>
               <span className="text-muted">/{hud.total || "--"}</span>
             </span>
-            <span className="hidden tabular-nums text-muted sm:inline">
-              WAKTU <span className="text-paper">{String(hud.time).padStart(3, "0")}</span>
+            <span className="tabular-nums text-muted">
+              <span className="hidden sm:inline">SKOR </span>
+              <span className={hud.power ? "text-lime" : "text-paper"}>{String(hud.score).padStart(5, "0")}</span>
+              {hud.power && <Coffee size={12} aria-label="Mode kopi" className="ml-1 inline text-lime" />}
             </span>
             <span className="flex items-center gap-3">
-              <span className="tabular-nums text-muted">
-                HI <span className="text-iris">{String(best).padStart(4, "0")}</span>
+              <span className="hidden tabular-nums text-muted lg:inline">
+                HI <span className="text-iris">{String(best).padStart(5, "0")}</span>
               </span>
+              {live && (
+                <button type="button" onClick={playing ? pause : resume} aria-label={playing ? "Jeda" : "Lanjut"} className="-m-2 flex h-9 w-9 items-center justify-center text-muted hover:text-lime">
+                  {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                </button>
+              )}
               <button type="button" onClick={toggleMute} aria-label={muted ? "Nyalakan suara" : "Matikan suara"} aria-pressed={muted} className="-m-2 flex h-9 w-9 items-center justify-center text-muted hover:text-lime">
                 {muted ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
               </button>
@@ -201,7 +219,14 @@ export function PlatformGame() {
 
             {!playing && (
               <div className={`${px} absolute inset-0 z-10 flex flex-col items-center justify-center gap-6 bg-[#0d0a1a]/70 p-6 text-center`}>
-                {phase === "over" && result ? (
+                {phase === "paused" ? (
+                  <>
+                    <p className="pixel-shadow text-3xl text-lime sm:text-5xl">JEDA</p>
+                    <p className="max-w-xs text-[10px] leading-loose text-muted">
+                      Stage {hud.stage} · skor {hud.score}. Game otomatis jeda kalau kamu scroll pergi.
+                    </p>
+                  </>
+                ) : phase === "over" && result ? (
                   <>
                     <p className={`text-base sm:text-xl ${result.win ? "text-lime" : "text-[#f472b6]"}`}>{result.win ? "DEPLOY SUKSES!" : "GAME OVER"}</p>
                     <p className="pixel-shadow text-5xl text-paper sm:text-6xl">{result.score}</p>
@@ -211,7 +236,7 @@ export function PlatformGame() {
                       </p>
                     )}
                     <p className="max-w-sm text-[10px] leading-loose text-muted">
-                      {result.coins}/{result.total} commit · {result.stomps} bug · {result.time} detik
+                      {result.coins}/{result.total} commit · {result.stomps} bug · combo x{result.combo} · stage {result.stage} · {result.time} detik
                     </p>
                   </>
                 ) : (
@@ -221,18 +246,23 @@ export function PlatformGame() {
                       <br />
                       <span className="text-iris">DEPLOY</span>
                     </p>
-                    <p className="max-w-xs text-[10px] leading-loose text-muted">Tiga nyawa. Pegas ungu buat lompat tinggi, bendera kecil buat titik simpan.</p>
+                    <p className="max-w-xs text-[10px] leading-loose text-muted">Tiga nyawa, dua stage. Pegas ungu buat lompat tinggi, kopi buat ngebut, bendera kecil buat titik simpan.</p>
                   </>
                 )}
                 <button
                   type="button"
-                  onClick={start}
+                  onClick={phase === "paused" ? resume : start}
                   disabled={phase === "loading"}
                   className="pixel-btn inline-flex items-center gap-3 border-2 border-ink bg-lime px-6 py-4 text-xs text-ink hover:bg-paper active:translate-y-1 disabled:cursor-wait"
                 >
                   {phase === "over" ? <RotateCcw size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-                  {phase === "over" ? "MAIN LAGI" : phase === "loading" ? "MEMUAT..." : <span className="blink">TEKAN MULAI</span>}
+                  {phase === "paused" ? "LANJUT" : phase === "over" ? "MAIN LAGI" : phase === "loading" ? "MEMUAT..." : <span className="blink">TEKAN MULAI</span>}
                 </button>
+                {phase === "paused" && (
+                  <button type="button" onClick={start} className="text-[10px] text-muted underline decoration-line underline-offset-4 hover:text-paper">
+                    ULANG DARI AWAL
+                  </button>
+                )}
               </div>
             )}
           </div>
