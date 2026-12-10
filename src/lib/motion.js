@@ -1,7 +1,9 @@
 import { animate, createAnimatable, createScope, onScroll, splitText, stagger, utils } from "animejs";
 import { interactions } from "./interact";
+import { onReady } from "./ready";
 
-const $ = (selector, root = document) => [...root.querySelectorAll(selector)];
+let scope = document;
+const $ = (selector, root = scope) => [...(root.matches?.(selector) ? [root] : []), ...root.querySelectorAll(selector)];
 const queue = [];
 const each = (selector, fn) => $(selector).forEach((el) => queue.push(() => fn(el)));
 
@@ -276,7 +278,7 @@ function projects(cleanups) {
     });
   }
 
-  interactions(cleanups).forEach((job) => queue.push(job));
+  interactions(cleanups, scope).forEach((job) => queue.push(job));
 }
 
 const nextTask = () =>
@@ -293,9 +295,13 @@ const whenEngaged = () =>
       ENGAGE.forEach((type) => removeEventListener(type, go));
       resolve();
     };
-    const visible = $("[data-reveal], [data-stagger]").some((el) => el.getBoundingClientRect().top < innerHeight);
-    if (scrollY > 0 || visible) return go();
+    if (scrollY > 0) return go();
     ENGAGE.forEach((type) => addEventListener(type, go, { passive: true, once: true }));
+    const io = new IntersectionObserver((entries) => {
+      io.disconnect();
+      if (entries.some((e) => e.isIntersecting)) go();
+    });
+    $("[data-reveal], [data-stagger]").forEach((el) => io.observe(el));
   });
 
 export function initMotion() {
@@ -303,13 +309,39 @@ export function initMotion() {
   const cleanups = [];
   const scopes = [];
   let stopped = false;
-  const steps = [heroParallax, heroTilt, marqueeSpeed, depthScroll, tiltIn, progressBar, reveals, words, sideScroll, timeline, skills, projects];
+  const global = [heroParallax, heroTilt, marqueeSpeed, progressBar];
+  const local = [depthScroll, tiltIn, reveals, words, sideScroll, timeline, skills, projects];
+  const done = new Set();
+  let pump = null;
+
+  const within = (root) => () => {
+    if (!root || done.has(root)) return;
+    done.add(root);
+    local.forEach((step) =>
+      queue.push(() => {
+        scope = root;
+        try {
+          step(cleanups);
+        } finally {
+          scope = document;
+        }
+      }),
+    );
+  };
 
   queue.length = 0;
-  steps.forEach((step) => queue.push(() => step(cleanups)));
+  global.forEach((step) => queue.push(() => step(cleanups)));
+  ["header", "#home"].forEach((sel) => queue.push(within(document.querySelector(sel))));
+  const unsubscribe = onReady((sel) => {
+    queue.push(within(document.querySelector(sel)));
+    pump?.();
+  });
+  cleanups.push(unsubscribe);
 
-  (async () => {
-    await whenEngaged();
+  let running = false;
+  pump = async () => {
+    if (running || stopped) return;
+    running = true;
     while (queue.length && !stopped) {
       const start = performance.now();
       scopes.push(
@@ -319,7 +351,10 @@ export function initMotion() {
       );
       await nextTask();
     }
-  })();
+    running = false;
+  };
+
+  whenEngaged().then(pump);
 
   return () => {
     stopped = true;

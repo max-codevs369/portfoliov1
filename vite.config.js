@@ -9,5 +9,6 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 1000,
     manifest: true,
+    assetsInlineLimit: (file) => (/inter-sub|caveat-notes/.test(file) ? true : undefined),
   }
 })

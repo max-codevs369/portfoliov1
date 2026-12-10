@@ -1,37 +1,92 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NAV_ITEMS } from "./data/content";
 import { useScrollSpy } from "./hooks/useScrollSpy";
 import { Navbar } from "./components/Navbar";
 import { Hero } from "./components/Hero";
 import { TechMarquee } from "./components/TechMarquee";
-import { ProjectModal } from "./components/ProjectModal";
-import { allHydrated, markHydrated } from "./lib/hydrated";
+import { markReady } from "./lib/ready";
 
-const pick = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
+const ENGAGE = ["scroll", "wheel", "pointermove", "pointerdown", "touchstart", "keydown"];
+
+const near = (id) =>
+  new Promise((resolve) => {
+    const el = typeof document !== "undefined" && document.getElementById(id);
+    if (!el || typeof IntersectionObserver === "undefined") return resolve();
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        resolve();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    io.observe(el);
+  });
+
+const pick = (load, name, id) => lazy(() => near(id).then(load).then((m) => ({ default: m[name] })));
 const loadFooter = () => import("./components/Footer");
-const About = pick(() => import("./components/About"), "About");
-const Skills = pick(() => import("./components/Skills"), "Skills");
-const Projects = pick(() => import("./components/Projects"), "Projects");
-const Certificates = pick(() => import("./components/Certificates"), "Certificates");
-const PlatformGame = pick(() => import("./components/PlatformGame"), "PlatformGame");
-const Contact = pick(() => import("./components/Contact"), "Contact");
-const ChatSection = pick(() => import("./components/ChatSection"), "ChatSection");
-const BigText = pick(loadFooter, "BigText");
-const Footer = pick(loadFooter, "Footer");
+const ProjectModal = lazy(() => import("./components/ProjectModal").then((m) => ({ default: m.ProjectModal })));
+const About = pick(() => import("./components/About"), "About", "about");
+const Skills = pick(() => import("./components/Skills"), "Skills", "skills");
+const Projects = pick(() => import("./components/Projects"), "Projects", "projects");
+const Certificates = pick(() => import("./components/Certificates"), "Certificates", "certificates");
+const PlatformGame = pick(() => import("./components/PlatformGame"), "PlatformGame", "game");
+const Contact = pick(() => import("./components/Contact"), "Contact", "contact");
+const ChatSection = pick(() => import("./components/ChatSection"), "ChatSection", "chat");
+const BigText = pick(loadFooter, "BigText", "skills");
+const Footer = pick(loadFooter, "Footer", "chat");
 
-function Mark({ id }) {
-  useEffect(() => markHydrated(id), [id]);
+function Mark({ sel }) {
+  useEffect(() => markReady(sel), [sel]);
   return null;
 }
 
-function Part({ id, children }) {
+function Part({ sel, children }) {
   return (
     <Suspense fallback={null}>
       {children}
-      <Mark id={id} />
+      <Mark sel={sel} />
     </Suspense>
   );
 }
+
+const Sections = memo(function Sections({ onNavigate, onOpen }) {
+  return (
+    <>
+      <main id="main">
+        <Hero onNavigate={onNavigate} />
+        <TechMarquee />
+        <Part sel="#about">
+          <About />
+        </Part>
+        <Part sel="#divider">
+          <BigText star id="divider">DARI DATABASE SAMPAI LAYAR</BigText>
+        </Part>
+        <Part sel="#skills">
+          <Skills />
+        </Part>
+        <Part sel="#projects">
+          <Projects onOpen={onOpen} />
+        </Part>
+        <Part sel="#certificates">
+          <Certificates />
+        </Part>
+        <Part sel="#game">
+          <PlatformGame />
+        </Part>
+        <Part sel="#contact">
+          <Contact />
+        </Part>
+        <Part sel="#chat">
+          <ChatSection />
+        </Part>
+      </main>
+      <Part sel="footer">
+        <Footer />
+      </Part>
+    </>
+  );
+});
 
 export default function App() {
   const navIds = useMemo(() => NAV_ITEMS.map((n) => n.id), []);
@@ -40,6 +95,11 @@ export default function App() {
   const manualTimeout = useRef(null);
   const active = manualActive ?? spyActive;
   const [selected, setSelected] = useState(null);
+  const [modal, setModal] = useState(false);
+  const open = useCallback((project) => {
+    setModal(true);
+    setSelected(project);
+  }, []);
 
   const goTo = useCallback((id) => {
     setManualActive(id);
@@ -55,13 +115,29 @@ export default function App() {
   useEffect(() => {
     let stop = () => {};
     let cancelled = false;
-    allHydrated
-      .then(() => import("./lib/motion"))
-      .then(({ initMotion }) => {
+    let started = false;
+    const io = new IntersectionObserver((entries) => {
+      io.disconnect();
+      if (entries.some((e) => e.isIntersecting)) go();
+    });
+    const release = () => {
+      ENGAGE.forEach((type) => removeEventListener(type, go));
+      io.disconnect();
+    };
+    function go() {
+      if (started) return;
+      started = true;
+      release();
+      import("./lib/motion").then(({ initMotion }) => {
         if (!cancelled) stop = initMotion();
       });
+    }
+    ENGAGE.forEach((type) => addEventListener(type, go, { passive: true, once: true }));
+    document.querySelectorAll("[data-reveal], [data-stagger]").forEach((el) => io.observe(el));
+    if (scrollY > 0) go();
     return () => {
       cancelled = true;
+      release();
       stop();
       clearTimeout(manualTimeout.current);
     };
@@ -77,38 +153,12 @@ export default function App() {
       </a>
       <div className="grain pointer-events-none fixed inset-0 z-[55]" aria-hidden="true" />
       <Navbar active={active} onNavigate={goTo} />
-      <main id="main">
-        <Hero onNavigate={goTo} />
-        <TechMarquee />
-        <Part id="about">
-          <About />
-        </Part>
-        <Part id="divider">
-          <BigText>DARI DATABASE SAMPAI LAYAR ✱</BigText>
-        </Part>
-        <Part id="skills">
-          <Skills />
-        </Part>
-        <Part id="projects">
-          <Projects onOpen={setSelected} />
-        </Part>
-        <Part id="certificates">
-          <Certificates />
-        </Part>
-        <Part id="game">
-          <PlatformGame />
-        </Part>
-        <Part id="contact">
-          <Contact />
-        </Part>
-        <Part id="chat">
-          <ChatSection />
-        </Part>
-      </main>
-      <Part id="footer">
-        <Footer />
-      </Part>
-      <ProjectModal project={selected} onClose={close} />
+      <Sections onNavigate={goTo} onOpen={open} />
+      {modal && (
+        <Suspense fallback={null}>
+          <ProjectModal project={selected} onClose={close} />
+        </Suspense>
+      )}
     </>
   );
 }

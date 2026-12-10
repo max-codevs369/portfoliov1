@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { NAV_ITEMS, SOCIALS } from "../data/content";
 
@@ -10,6 +10,16 @@ const SOCIAL_LINKS = [
 
 export function Navbar({ active, onNavigate }) {
   const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const panel = useRef(null);
+  const pending = useRef(false);
+
+  useEffect(() => {
+    if (!menu || !pending.current) return;
+    pending.current = false;
+    void panel.current?.offsetWidth;
+    setOpen(true);
+  }, [menu]);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -82,10 +92,15 @@ export function Navbar({ active, onNavigate }) {
         <button
           type="button"
           className="burger -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-paper md:hidden"
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => {
+            if (!menu) {
+              pending.current = true;
+              setMenu(true);
+            } else setOpen((o) => !o);
+          }}
           aria-label={open ? "Tutup menu" : "Buka menu"}
           aria-expanded={open}
-          aria-controls="menu-ponsel"
+          aria-controls={menu ? "menu-ponsel" : undefined}
         >
           <span className="burger-lines" aria-hidden="true">
             <span />
@@ -95,7 +110,8 @@ export function Navbar({ active, onNavigate }) {
         </button>
       </nav>
 
-      <div id="menu-ponsel" inert={!open} className="mobile-menu fixed inset-0 z-0 flex flex-col px-5 pb-8 pt-24 md:hidden">
+      {menu && (
+      <div ref={panel} id="menu-ponsel" inert={!open} className="mobile-menu fixed inset-0 z-0 flex flex-col px-5 pb-8 pt-24 md:hidden">
         <ol className="flex flex-col">
           {NAV_ITEMS.filter((n) => n.id !== "home").map((item, i) => (
             <li key={item.id} className="menu-item overflow-hidden" style={{ "--i": i }}>
@@ -107,7 +123,7 @@ export function Navbar({ active, onNavigate }) {
                   active === item.id ? "text-iris" : "text-paper"
                 }`}
               >
-                <span className="w-7 font-mono text-xs font-semibold tracking-normal text-muted">{String(i + 1).padStart(2, "0")}</span>
+                <span className="w-7 text-xs font-semibold tabular-nums tracking-normal text-muted">{String(i + 1).padStart(2, "0")}</span>
                 {item.label}
                 {active === item.id && <span className="ml-auto h-2.5 w-2.5 self-center rounded-full bg-lime" aria-hidden="true" />}
               </a>
@@ -125,6 +141,7 @@ export function Navbar({ active, onNavigate }) {
           </a>
         </div>
       </div>
+      )}
     </header>
   );
 }

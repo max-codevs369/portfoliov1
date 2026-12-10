@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter/wght.css";
 
 @font-face {
   font-family: "Caveat Notes";
@@ -9,17 +8,16 @@
 }
 
 @font-face {
-  font-family: "Inter Fallback";
-  src: local("Arial"), local("ArialMT"), local("Roboto");
-  size-adjust: 106.07%;
-  ascent-override: 91.33%;
-  descent-override: 22.74%;
-  line-gap-override: 0%;
+  font-family: "Inter Variable";
+  src: url("./assets/fonts/inter-sub.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
 }
 
 @theme {
-  --font-sans: "Inter Variable", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
-  --font-hand: "Caveat Notes", "Segoe Print", "Comic Sans MS", cursive;
+  --font-sans: "Inter Variable", sans-serif;
+  --font-hand: "Caveat Notes", cursive;
   --color-ink: #0c0b0a;
   --color-coal: #151311;
   --color-soot: #1d1a17;
@@ -51,6 +49,9 @@
     outline-offset: 3px;
     border-radius: 6px;
   }
+  html.fl #root {
+    display: none;
+  }
   html.locked {
     overflow: hidden;
   }
@@ -77,18 +78,21 @@
 }
 .pulse-ring { animation: pulse-ring 1.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
 
-.cv {
+.cv,
+.cv-lite {
   content-visibility: auto;
-  overflow: hidden;
   contain-intrinsic-size: auto var(--cv-sm);
+}
+.cv {
+  overflow: hidden;
 }
 
 @media (min-width: 768px) {
-  .cv { contain-intrinsic-size: auto var(--cv-md); }
+  .cv, .cv-lite { contain-intrinsic-size: auto var(--cv-md); }
 }
 
 @media (min-width: 1024px) {
-  .cv { contain-intrinsic-size: auto var(--cv-lg); }
+  .cv, .cv-lite { contain-intrinsic-size: auto var(--cv-lg); }
 }
 
 .outline-text {

@@ -1,6 +1,6 @@
 import { animate, createAnimatable, spring } from "animejs";
 
-const $ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const $ = (selector, root = document) => [...(root.matches?.(selector) ? [root] : []), ...root.querySelectorAll(selector)];
 const fine = () => matchMedia("(pointer: fine)").matches;
 const bouncy = spring({ bounce: 0.55, duration: 700 });
 const soft = spring({ bounce: 0.3, duration: 500 });
@@ -154,11 +154,11 @@ export function skillRow(row, cleanups) {
   listen(row, { pointerenter: run, pointerdown: run }, cleanups);
 }
 
-export function interactions(cleanups) {
+export function interactions(cleanups, root = document) {
   return [
-    ...$("[data-tilt]").map((el) => () => tiltCard(el, cleanups)),
-    ...$("[data-magnetic]").map((el) => () => magnetic(el, cleanups)),
-    ...$("[data-wobble]").map((el) => () => wobble(el, cleanups)),
-    ...$("[data-skill-row]").map((el) => () => skillRow(el, cleanups)),
+    ...$("[data-tilt]", root).map((el) => () => tiltCard(el, cleanups)),
+    ...$("[data-magnetic]", root).map((el) => () => magnetic(el, cleanups)),
+    ...$("[data-wobble]", root).map((el) => () => wobble(el, cleanups)),
+    ...$("[data-skill-row]", root).map((el) => () => skillRow(el, cleanups)),
   ];
 }

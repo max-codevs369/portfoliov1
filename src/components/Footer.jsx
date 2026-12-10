@@ -1,11 +1,12 @@
-import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Asterisk } from "lucide-react";
 import { SOCIALS } from "../data/content";
 
-export function BigText({ children, dir = -1 }) {
+export function BigText({ children, dir = -1, star = false, id }) {
   return (
-    <div className="overflow-hidden py-10 sm:py-16" aria-hidden="true">
+    <div id={id} className="cv py-10 sm:py-16" style={{ "--cv-sm": "calc(16vw + 5rem)", "--cv-md": "calc(16vw + 8rem)", "--cv-lg": "calc(16vw + 8rem)" }} aria-hidden="true">
       <p data-slide={dir} className="outline-text whitespace-nowrap text-[16vw] font-black leading-none tracking-[-0.06em]">
         {children}
+        {star && <Asterisk className="ml-[0.12em] inline h-[0.62em] w-[0.62em] align-[0.02em] text-paper/10" strokeWidth={2.4} aria-hidden="true" />}
       </p>
     </div>
   );
@@ -23,7 +24,7 @@ export function Footer() {
       className="cv relative px-5 pb-8 sm:px-8 sm:pb-10"
       style={{ "--cv-sm": "900px", "--cv-md": "820px", "--cv-lg": "860px" }}
     >
-      <BigText dir={1}>AYO BIKIN BARENG ✱</BigText>
+      <BigText dir={1} star>AYO BIKIN BARENG</BigText>
 
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-8 border-t border-line pt-10 md:flex-row md:items-end md:justify-between">

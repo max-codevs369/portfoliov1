@@ -4,7 +4,7 @@ import { ProjectCard } from "./ProjectCard";
 
 export function Projects({ onOpen }) {
   return (
-    <section id="projects" className="scroll-mt-16 px-5 py-28 sm:px-8 sm:py-36">
+    <section id="projects" style={{ "--cv-sm": "5000px", "--cv-md": "6000px", "--cv-lg": "3900px" }} className="cv-lite scroll-mt-16 px-5 py-28 sm:px-8 sm:py-36">
       <div className="mx-auto max-w-7xl">
         <div className="relative">
           <SectionHeading label="Proyek" title="Enam aplikasi yang sudah online.">

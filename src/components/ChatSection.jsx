@@ -57,7 +57,7 @@ export function ChatSection() {
       <div className="relative mx-auto max-w-3xl">
         <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
           <span data-speed="1.1" className="absolute -right-2 top-40 rotate-6 rounded-[18px] rounded-br-md bg-iris px-4 py-2 text-sm font-bold text-ink shadow-[0_20px_40px_-20px_rgba(155,135,255,0.8)] sm:-right-24">
-            halo! 👋
+            halo!
           </span>
           <span data-speed="-0.8" className="absolute -left-3 bottom-24 -rotate-6 rounded-[18px] rounded-bl-md bg-soot px-4 py-2 text-sm font-semibold text-paper ring-1 ring-line sm:-left-28">
             webnya keren

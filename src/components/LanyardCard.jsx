@@ -202,8 +202,8 @@ export function LanyardCard({ className = "" }) {
               <div className="mx-auto mb-3 mt-1 h-2.5 w-14 rounded-full bg-ink/80" />
               <div className="relative aspect-[3/4] overflow-hidden rounded-b-[18px] rounded-t-[999px] bg-ink">
                 <img
-                  src="/profile/ganigustio-320.webp"
-                  srcSet="/profile/ganigustio-320.webp 320w, /profile/ganigustio-640.webp 640w"
+                  src="/profile/ganigustio-380.webp"
+                  srcSet="/profile/ganigustio-380.webp 380w, /profile/ganigustio-640.webp 640w"
                   sizes="(min-width: 1024px) 250px, 210px"
                   width="320"
                   height="426"
