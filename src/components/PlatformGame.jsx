@@ -53,6 +53,8 @@ export function PlatformGame() {
   const [result, setResult] = useState(null);
   const [best, setBest] = useState(0);
   const [muted, setMuted] = useState(false);
+  const [near, setNear] = useState(false);
+  const px = near ? "font-pixel" : "";
 
   const load = () => {
     loading.current ??= import("../game/platformer").then(({ createGame }) => {
@@ -81,6 +83,7 @@ export function PlatformGame() {
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
           io.disconnect();
+          setNear(true);
           load();
         }
       },
@@ -124,7 +127,7 @@ export function PlatformGame() {
         </SectionHeading>
 
         <div data-reveal className="pixel-frame relative bg-ink p-2 sm:p-3">
-          <div className="font-pixel flex items-center justify-between gap-3 bg-[#120e24] px-3 py-3 text-[10px] leading-none text-paper sm:px-5 sm:text-xs">
+          <div className={`${px} flex items-center justify-between gap-3 bg-[#120e24] px-3 py-3 text-[10px] leading-none text-paper sm:px-5 sm:text-xs`}>
             <span role="img" className="flex items-center gap-1" aria-label={`Nyawa ${hud.lives}`}>
               {[0, 1, 2].map((i) => (
                 <Heart key={i} size={14} aria-hidden="true" className={i < hud.lives ? "fill-[#f472b6] text-[#f472b6]" : "text-line"} />
@@ -156,7 +159,7 @@ export function PlatformGame() {
             />
 
             {!playing && (
-              <div className="font-pixel absolute inset-0 z-10 flex flex-col items-center justify-center gap-6 bg-[#0d0a1a]/70 p-6 text-center">
+              <div className={`${px} absolute inset-0 z-10 flex flex-col items-center justify-center gap-6 bg-[#0d0a1a]/70 p-6 text-center`}>
                 {phase === "over" && result ? (
                   <>
                     <p className={`text-base sm:text-xl ${result.win ? "text-lime" : "text-[#f472b6]"}`}>{result.win ? "DEPLOY SUKSES!" : "GAME OVER"}</p>
