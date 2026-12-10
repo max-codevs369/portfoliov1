@@ -1,10 +1,11 @@
-import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, memo, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { NAV_ITEMS } from "./data/content";
 import { useScrollSpy } from "./hooks/useScrollSpy";
 import { Navbar } from "./components/Navbar";
 import { Hero } from "./components/Hero";
 import { TechMarquee } from "./components/TechMarquee";
 import { markReady } from "./lib/ready";
+import { useT } from "./i18n";
 
 const ENGAGE = ["scroll", "wheel", "pointermove", "pointerdown", "touchstart", "keydown"];
 
@@ -51,6 +52,7 @@ function Part({ sel, children }) {
 }
 
 const Sections = memo(function Sections({ onNavigate, onOpen }) {
+  const t = useT();
   return (
     <>
       <main id="main">
@@ -60,7 +62,7 @@ const Sections = memo(function Sections({ onNavigate, onOpen }) {
           <About />
         </Part>
         <Part sel="#divider">
-          <BigText star id="divider">DARI DATABASE SAMPAI LAYAR</BigText>
+          <BigText star id="divider">{t.divider}</BigText>
         </Part>
         <Part sel="#skills">
           <Skills />
@@ -89,8 +91,8 @@ const Sections = memo(function Sections({ onNavigate, onOpen }) {
 });
 
 export default function App() {
-  const navIds = useMemo(() => NAV_ITEMS.map((n) => n.id), []);
-  const spyActive = useScrollSpy(navIds);
+  const t = useT();
+  const spyActive = useScrollSpy(NAV_ITEMS);
   const [manualActive, setManualActive] = useState(null);
   const manualTimeout = useRef(null);
   const active = manualActive ?? spyActive;
@@ -149,7 +151,7 @@ export default function App() {
         href="#main"
         className="sr-only z-[70] rounded-full bg-lime px-4 py-2 text-sm font-bold text-ink focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
       >
-        Lewati ke konten
+        {t.skip}
       </a>
       <div className="grain pointer-events-none fixed inset-0 z-[55]" aria-hidden="true" />
       <Navbar active={active} onNavigate={goTo} />

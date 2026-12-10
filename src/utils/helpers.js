@@ -14,28 +14,28 @@ export function getOrCreateDeviceId() {
   return id;
 }
 
-export function formatDateLabel(date) {
+export function formatDateLabel(date, t) {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   const diffDays = Math.round((today - target) / 86400000);
 
-  if (diffDays === 0) return "Hari Ini";
-  if (diffDays === 1) return "Kemarin";
-  return target.toLocaleDateString("id-ID", {
+  if (diffDays === 0) return t.today;
+  if (diffDays === 1) return t.yesterday;
+  return target.toLocaleDateString(t.locale, {
     day: "numeric",
     month: "long",
     year: target.getFullYear() !== today.getFullYear() ? "numeric" : undefined,
   });
 }
 
-export function groupByDate(messages) {
+export function groupByDate(messages, t) {
   const groups = [];
   let currentLabel = null;
   let currentItems = [];
 
   for (const msg of messages) {
-    const label = formatDateLabel(msg.date);
+    const label = formatDateLabel(msg.date, t);
     if (label !== currentLabel) {
       if (currentItems.length) groups.push({ label: currentLabel, items: currentItems });
       currentLabel = label;

@@ -3,6 +3,7 @@ import { SOCIALS } from "../data/content";
 import { SectionHeading } from "./SectionHeading";
 import { ContactForm } from "./ContactForm";
 import { HandArrow, Note } from "./Note";
+import { useT } from "../i18n";
 
 const LINKS = [
   { href: `mailto:${SOCIALS.email}`, label: "Email", value: SOCIALS.email, Icon: Mail },
@@ -12,6 +13,7 @@ const LINKS = [
 ];
 
 export function Contact() {
+  const t = useT().contact;
   return (
     <section
       id="contact"
@@ -20,8 +22,8 @@ export function Contact() {
     >
       <div className="mx-auto grid max-w-7xl gap-14 [&>*]:min-w-0 lg:grid-cols-[1fr_1.1fr]">
         <div>
-          <SectionHeading label="Kontak" title="Ada proyek? Ayo ngobrol.">
-            Mau nawarin magang, punya ide aplikasi, atau cuma mau nanya soal ngoding, kirim aja. Saya baca dan balas sendiri.
+          <SectionHeading label={t.label} title={t.title}>
+            {t.intro}
           </SectionHeading>
           <ul data-stagger="80" className="-mt-4 divide-y divide-line border-y border-line">
             {LINKS.map(({ href, label, value, Icon }) => (
@@ -44,7 +46,7 @@ export function Contact() {
 
         <div data-reveal className="relative self-start rounded-[28px] bg-paper p-6 text-ink sm:p-9">
           <div className="pointer-events-none absolute -top-12 right-6 flex items-end gap-1 text-lime" aria-hidden="true">
-            <Note rotate={-5}>langsung masuk inbox saya</Note>
+            <Note rotate={-5}>{t.note}</Note>
             <HandArrow dir="down" className="h-10 w-10" />
           </div>
           <ContactForm />

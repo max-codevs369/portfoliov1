@@ -1,6 +1,7 @@
 import { TECH_STACK } from "../data/content";
 import { STACK_ICONS } from "../data/stackIcons";
 import sprite from "../assets/stack.svg?url";
+import { useT } from "../i18n";
 
 const names = TECH_STACK.map((t) => t.name);
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -16,9 +17,12 @@ const item = (name) => {
 const TRACK = [0, 1].map(() => `<ul class="flex shrink-0 items-center" aria-hidden="true">${names.map(item).join("")}</ul>`).join("");
 
 export function TechMarquee() {
+  const t = useT();
   return (
     <div className="cv-lite relative z-10 border-y border-line sm:py-1" style={{ "--cv-sm": "102px", "--cv-md": "122px", "--cv-lg": "122px" }}>
-      <p className="sr-only">Teknologi yang saya pakai: {names.join(", ")}</p>
+      <p className="sr-only">
+        {t.marquee}: {names.join(", ")}
+      </p>
       <div data-band="1" className="marquee relative overflow-hidden py-7 [mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)]">
         <div className="marquee-track flex w-max" dangerouslySetInnerHTML={{ __html: TRACK }} />
       </div>

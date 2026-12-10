@@ -3,9 +3,9 @@ import { db } from "../firebase";
 import { collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp, Timestamp } from "firebase/firestore";
 import { ArrowDown, Pencil, Send } from "lucide-react";
 import { getOrCreateDeviceId, groupByDate, USERNAME_KEY } from "../utils/helpers";
+import { useT } from "../i18n";
 
 const MAX = 300;
-const QUICK = ["halo! 👋", "salam kenal", "webnya keren", "semangat kuliahnya!"];
 const HUES = ["#9b87ff", "#dcf763", "#7dd3c0", "#f472b6", "#93c5fd", "#facc15", "#fda4af"];
 
 const hue = (key = "") => HUES[[...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % HUES.length];
@@ -18,11 +18,11 @@ const initials = (name = "?") =>
     .join("")
     .toUpperCase() || "?";
 
-function ago(date, now) {
+function ago(date, now, t) {
   const s = Math.max(0, Math.round((now - date) / 1000));
-  if (s < 45) return "baru aja";
-  if (s < 3600) return `${Math.round(s / 60)} mnt lalu`;
-  return date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+  if (s < 45) return t.justNow;
+  if (s < 3600) return t.minutes(Math.round(s / 60));
+  return date.toLocaleTimeString(t.locale, { hour: "2-digit", minute: "2-digit" });
 }
 
 let tempSeq = 0;
@@ -37,6 +37,8 @@ function Avatar({ name, id, size = "h-8 w-8 text-[11px]" }) {
 }
 
 export function GlobalChat() {
+  const dict = useT();
+  const t = { ...dict.chat, locale: dict.locale };
   const [deviceId] = useState(getOrCreateDeviceId);
   const [username, setUsername] = useState(() => localStorage.getItem(USERNAME_KEY) || "");
   const [nameConfirmed, setNameConfirmed] = useState(() => Boolean(localStorage.getItem(USERNAME_KEY)));
@@ -108,7 +110,7 @@ export function GlobalChat() {
   const send = async (raw) => {
     const text = raw.trim().slice(0, MAX);
     if (!text) return;
-    const name = username.trim() || "Anonim";
+    const name = username.trim() || t.anon;
     const temp = makeTemp(text, name, deviceId);
     setPending((p) => [...p, temp]);
     try {
@@ -135,7 +137,7 @@ export function GlobalChat() {
 
   const jump = () => listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
 
-  const grouped = groupByDate(all);
+  const grouped = groupByDate(all, t);
 
   return (
     <div className="overflow-hidden rounded-[28px] border border-line bg-coal">
@@ -148,10 +150,10 @@ export function GlobalChat() {
           ))}
         </div>
         <div className="min-w-0">
-          <p className="text-sm font-bold text-paper">Ruang ngobrol</p>
+          <p className="text-sm font-bold text-paper">{t.room}</p>
           <p className="truncate text-xs text-muted">
             <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-lime align-middle" />
-            {people.length ? `${people.length} orang udah mampir` : "nyambung realtime"}
+            {people.length ? t.visitors(people.length) : t.realtime}
           </p>
         </div>
         {nameConfirmed && (
@@ -169,20 +171,20 @@ export function GlobalChat() {
         <form onSubmit={confirmName} className="flex h-[26rem] flex-col items-center justify-center gap-5 p-6 text-center sm:h-[28rem]">
           <Avatar name={username || "?"} id={deviceId} size="h-16 w-16 text-xl" />
           <div>
-            <p className="text-lg font-bold">Mau dipanggil siapa?</p>
-            <p className="mt-1 text-sm text-muted">Namanya bakal muncul di samping pesanmu.</p>
+            <p className="text-lg font-bold">{t.askName}</p>
+            <p className="mt-1 text-sm text-muted">{t.askNameHint}</p>
           </div>
           <div className="flex w-full max-w-sm gap-2">
             <input
-              aria-label="Nama panggilan"
+              aria-label={t.nickname}
               value={username}
               maxLength={30}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="Nama panggilan"
+              placeholder={t.nickname}
               className="min-w-0 flex-1 rounded-full border border-line bg-soot px-4 py-2.5 text-sm text-paper placeholder-muted focus:border-lime focus:outline-none"
             />
             <button type="submit" className="rounded-full bg-iris px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-lime">
-              Masuk
+              {t.enter}
             </button>
           </div>
         </form>
@@ -193,12 +195,12 @@ export function GlobalChat() {
               ref={listRef}
               onScroll={onScroll}
               role="log"
-              aria-label="Pesan chat"
+              aria-label={t.log}
               tabIndex={0}
               className="h-[22rem] touch-pan-y overflow-y-auto px-4 py-4 sm:h-[24rem] md:overscroll-contain"
             >
-              {loading && <p className="pt-10 text-center text-sm text-muted">Lagi ngambil obrolan...</p>}
-              {!loading && all.length === 0 && <p className="pt-10 text-center text-sm text-muted">Masih sepi. Sapa duluan, yuk!</p>}
+              {loading && <p className="pt-10 text-center text-sm text-muted">{t.loading}</p>}
+              {!loading && all.length === 0 && <p className="pt-10 text-center text-sm text-muted">{t.empty}</p>}
 
               {grouped.map((group) => (
                 <div key={group.label}>
@@ -224,7 +226,7 @@ export function GlobalChat() {
                             <p className="whitespace-pre-wrap break-words">{m.text}</p>
                           </div>
                           {lastOfRun && (
-                            <span className="mx-1 mt-1 text-[11px] text-muted">{m.pending ? "ngirim..." : ago(m.date, now)}</span>
+                            <span className="mx-1 mt-1 text-[11px] text-muted">{m.pending ? t.sending : ago(m.date, now, t)}</span>
                           )}
                         </div>
                       </div>
@@ -239,13 +241,13 @@ export function GlobalChat() {
                 onClick={jump}
                 className="chat-in absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-paper px-3.5 py-1.5 text-xs font-bold text-ink shadow-lg"
               >
-                <ArrowDown size={13} aria-hidden="true" /> {unread > 0 ? `${unread} pesan baru` : "ke bawah"}
+                <ArrowDown size={13} aria-hidden="true" /> {unread > 0 ? t.newMsgs(unread) : t.down}
               </button>
             )}
           </div>
 
           <div className="flex gap-2 overflow-x-auto border-t border-line px-3 pt-3 [scrollbar-width:none]">
-            {QUICK.map((q) => (
+            {t.quick.map((q) => (
               <button
                 key={q}
                 type="button"
@@ -259,11 +261,11 @@ export function GlobalChat() {
           <form onSubmit={submit} className="flex items-center gap-2 p-3">
             <div className="relative min-w-0 flex-1">
               <input
-                aria-label="Tulis pesan"
+                aria-label={t.write}
                 value={draft}
                 maxLength={MAX}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="Tulis sesuatu..."
+                placeholder={t.writePh}
                 className="w-full rounded-full border border-line bg-soot py-2.5 pl-4 pr-14 text-sm text-paper placeholder-muted focus:border-lime focus:outline-none"
               />
               {draft.length > MAX * 0.7 && (
@@ -274,7 +276,7 @@ export function GlobalChat() {
               type="submit"
               disabled={!draft.trim()}
               className="rounded-full bg-lime p-2.5 text-ink transition-transform enabled:hover:scale-110 disabled:opacity-40"
-              aria-label="Kirim"
+              aria-label={t.send}
             >
               <Send size={16} aria-hidden="true" />
             </button>

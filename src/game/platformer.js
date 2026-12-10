@@ -673,7 +673,23 @@ const buzz = (ms) => {
   }
 };
 
-export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
+const WORDS = {
+  stages: ["STAGING", "PRODUKSI", "HOTFIX"],
+  stage: "STAGE",
+  clear: "BERES!",
+  fixed: "FIXED!",
+  gate: "GERBANG LIVE TERBUKA",
+  boss: "BOSS",
+  bossName: "BUG PRODUKSI",
+  bugDown: "BUG BERES",
+  coffee: "KOPI!",
+  save: "SIMPAN",
+  win: "LIVE!",
+  score: "SKOR",
+};
+
+export function createGame(canvas, { onHud, onEnd, onPause = () => {}, words = {} }) {
+  const TX = { ...WORDS, ...words };
   const ctx = canvas.getContext("2d", { alpha: false });
   const art = buildArt();
   const city = bakeCity();
@@ -780,7 +796,7 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
     pops.length = 0;
     trail.length = 0;
     lastHud = "";
-    banner = { text: lv.name, sub: `STAGE ${n + 1}`, age: 0 };
+    banner = { text: TX.stages[n] ?? lv.name, sub: `${TX.stage} ${n + 1}`, age: 0 };
   };
 
   const reset = () => {
@@ -854,7 +870,7 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
     stopMusic();
     sfx("win");
     buzz(60);
-    banner = { text: `STAGE ${stage + 1} BERES!`, sub: "+500", age: 0 };
+    banner = { text: `${TX.stage} ${stage + 1} ${TX.clear}`, sub: "+500", age: 0 };
     stageTimer = setTimeout(() => {
       loadStage(stage + 1);
       state = "playing";
@@ -995,8 +1011,8 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
     flash = 0.16;
     burst(bo.x + bo.w / 2, bo.y + 20, PAL.l, 40, 320);
     burst(bo.x + bo.w / 2, bo.y + 20, PAL.p, 30, 260);
-    pop(bo.x + bo.w / 2, bo.y - 16, "BUG BERES +1000", PAL.l);
-    banner = { text: "FIXED!", sub: "GERBANG LIVE TERBUKA", age: 0 };
+    pop(bo.x + bo.w / 2, bo.y - 16, `${TX.bugDown} +1000`, PAL.l);
+    banner = { text: TX.fixed, sub: TX.gate, age: 0 };
     sfx("win");
     buzz(120);
   };
@@ -1011,7 +1027,7 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
     if (!bo.awake) {
       if (state !== "playing" || p.x < bo.minX + T) return;
       bo.awake = true;
-      banner = { text: "BOSS", sub: "BUG PRODUKSI", age: 0 };
+      banner = { text: TX.boss, sub: TX.bossName, age: 0 };
       shake = 0.35;
       sfx("boss");
       buzz(80);
@@ -1173,7 +1189,7 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
         buzz(40);
         flash = 0.08;
         burst(it.x + 8, it.y + 8, PAL.l, 18, 200);
-        pop(it.x + 8, it.y - 8, "KOPI! +100", PAL.w);
+        pop(it.x + 8, it.y - 8, `${TX.coffee} +100`, PAL.w);
       }
     }
 
@@ -1183,7 +1199,7 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
         spawn = { x: ch.x, y: ch.y - PH };
         sfx("check");
         burst(ch.x + 4, ch.y - 60, PAL.l, 10, 140);
-        pop(ch.x + 4, ch.y - 80, "SIMPAN", PAL.l);
+        pop(ch.x + 4, ch.y - 80, TX.save, PAL.l);
       }
     }
 
@@ -1551,7 +1567,7 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
     }
     if (bo && bo.awake && !bo.dead) {
       const bx = Math.round(VW / 2) - 31;
-      shadowText("BUG PRODUKSI", VW / 2, VH - 20, PAL.p);
+      shadowText(TX.bossName, VW / 2, VH - 20, PAL.p);
       rect(bx, VH - 12, 62, 5, PAL.k);
       for (let i = 0; i < 3; i++) rect(bx + 1 + i * 20, VH - 11, 19, 3, i < bo.hp ? (bo.inv > 0 && Math.floor(t * 20) % 2 ? PAL.w : PAL.p) : PAL.G);
     }
@@ -1563,8 +1579,8 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
       if (banner.sub) shadowText(banner.sub, VW / 2, y + 22, PAL.w, 1);
     }
     if (state === "won") {
-      shadowText("LIVE!", VW / 2, VH / 2 - 22, PAL.l, 3);
-      shadowText(`SKOR ${score}`, VW / 2, VH / 2 + 2, PAL.w, 1);
+      shadowText(TX.win, VW / 2, VH / 2 - 22, PAL.l, 3);
+      shadowText(`${TX.score} ${score}`, VW / 2, VH / 2 + 2, PAL.w, 1);
     }
     finishDraw();
   }

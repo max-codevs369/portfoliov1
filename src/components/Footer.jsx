@@ -1,5 +1,6 @@
 import { ArrowUp, ArrowUpRight, Asterisk } from "lucide-react";
 import { SOCIALS } from "../data/content";
+import { useT } from "../i18n";
 
 export function BigText({ children, dir = -1, star = false, id }) {
   return (
@@ -13,23 +14,26 @@ export function BigText({ children, dir = -1, star = false, id }) {
 }
 
 export function Footer() {
+  const t = useT().footer;
   const links = [
     { href: SOCIALS.github, label: "GitHub", value: "max-codevs369" },
     { href: SOCIALS.linkedin, label: "LinkedIn", value: "Gani Gustio" },
     { href: SOCIALS.instagram, label: "Instagram", value: "@ganzeventeen" },
-    { href: `mailto:${SOCIALS.email}`, label: "Email", value: "Kirim pesan" },
+    { href: `mailto:${SOCIALS.email}`, label: "Email", value: t.sendMsg },
   ];
   return (
     <footer
       className="cv relative px-5 pb-8 sm:px-8 sm:pb-10"
       style={{ "--cv-sm": "900px", "--cv-md": "820px", "--cv-lg": "860px" }}
     >
-      <BigText dir={1} star>AYO BIKIN BARENG</BigText>
+      <BigText dir={1} star>
+        {t.big}
+      </BigText>
 
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-8 border-t border-line pt-10 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0">
-            <p className="font-hand text-2xl text-lime">punya ide? kabarin aja</p>
+            <p className="font-hand text-2xl text-lime">{t.idea}</p>
             <a
               href={`mailto:${SOCIALS.email}`}
               className="group mt-2 inline-flex max-w-full items-center gap-2 text-[clamp(1.15rem,5.2vw,2.25rem)] font-black tracking-[-0.03em] text-paper transition-colors hover:text-iris"
@@ -67,13 +71,13 @@ export function Footer() {
 
         <div className="mt-6 flex flex-col-reverse items-center gap-4 border-t border-line pt-6 text-center sm:flex-row sm:justify-between sm:text-left">
           <p className="text-xs leading-relaxed text-muted sm:text-sm">
-            © 2026 Gani Gustio. Dibuat sendiri dengan React &amp; Express.
+            © 2026 Gani Gustio. {t.made}
           </p>
           <a
             href="#home"
             className="group inline-flex items-center gap-3 rounded-full border border-line py-1.5 pl-4 pr-1.5 text-sm font-semibold text-paper transition-colors hover:border-paper"
           >
-            Kembali ke atas
+            {t.top}
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-paper text-ink transition-transform group-hover:-translate-y-0.5">
               <ArrowUp size={16} aria-hidden="true" />
             </span>

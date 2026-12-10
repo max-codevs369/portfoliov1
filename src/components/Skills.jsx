@@ -1,7 +1,10 @@
 import { SKILL_GROUPS } from "../data/content";
 import { SectionHeading } from "./SectionHeading";
+import { useT } from "../i18n";
 
 function SkillCard({ group, wide }) {
+  const t = useT();
+  const g = t.skills.groups[group.id];
   return (
     <div className={`[perspective:1000px] ${wide ? "md:col-span-2 lg:col-span-1" : ""}`}>
       <article
@@ -16,10 +19,10 @@ function SkillCard({ group, wide }) {
         <span className="card-glare pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
         <div data-z="24" style={{ "--z": 24 }} className="relative">
           <div className="flex items-baseline justify-between gap-3">
-            <h3 className="text-2xl font-black tracking-[-0.03em]">{group.title}</h3>
-            <span className="text-xs font-semibold text-muted">{group.skills.length + group.also.length} skill</span>
+            <h3 className="text-2xl font-black tracking-[-0.03em]">{g.title}</h3>
+            <span className="text-xs font-semibold text-muted">{t.skills.count(group.skills.length + group.also.length)}</span>
           </div>
-          <p className="mt-2 text-sm leading-relaxed text-muted">{group.note}</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{g.note}</p>
 
           <ul className="mt-6 space-y-2">
             {group.skills.map((s) => (
@@ -41,7 +44,7 @@ function SkillCard({ group, wide }) {
 
           {group.also.length > 0 && (
             <div className="mt-6 border-t border-line pt-5">
-              <p className="mb-3 text-xs font-semibold text-muted">Juga dipakai di proyek</p>
+              <p className="mb-3 text-xs font-semibold text-muted">{t.skills.also}</p>
               <ul className="flex flex-wrap gap-2">
                 {group.also.map((a) => (
                   <li
@@ -62,6 +65,7 @@ function SkillCard({ group, wide }) {
 }
 
 export function Skills() {
+  const t = useT();
   return (
     <section
       id="skills"
@@ -70,8 +74,8 @@ export function Skills() {
     >
       <div className="mx-auto max-w-7xl">
         <div className="relative">
-          <SectionHeading label="Keahlian" title="Yang biasa saya pakai.">
-            Persentasenya penilaian saya sendiri, bukan hasil tes. Masih nambah terus.
+          <SectionHeading label={t.skills.label} title={t.skills.title}>
+            {t.skills.intro}
           </SectionHeading>
         </div>
         <div data-stagger="110" className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">

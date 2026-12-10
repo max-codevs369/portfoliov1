@@ -4,8 +4,10 @@ import { Award, Maximize2, X } from "lucide-react";
 import { CERTIFICATES } from "../data/content";
 import { SectionHeading } from "./SectionHeading";
 import { HandArrow, Note } from "./Note";
+import { useT } from "../i18n";
 
 function Lightbox({ cert, onClose }) {
+  const c = useT().certs;
   const closeBtn = useRef(null);
   useEffect(() => {
     const opener = document.activeElement;
@@ -21,7 +23,7 @@ function Lightbox({ cert, onClose }) {
   }, [onClose]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`${cert.title} dari ${cert.issuer}`} className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-10">
+    <div role="dialog" aria-modal="true" aria-label={c.dialog(cert.title, cert.issuer)} className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-10">
       <div className="modal-backdrop absolute inset-0 bg-ink/90" onClick={onClose} />
       <img
         src={`/certificates/${cert.image}-1920.webp`}
@@ -29,7 +31,7 @@ function Lightbox({ cert, onClose }) {
         sizes="92vw"
         width="1920"
         height="1357"
-        alt={`${cert.title} untuk Gani Gustio dari ${cert.issuer}`}
+        alt={c.alt(cert.title, cert.issuer)}
         className="modal-panel relative max-h-full w-auto max-w-full rounded-xl shadow-2xl"
       />
       <button
@@ -37,7 +39,7 @@ function Lightbox({ cert, onClose }) {
         type="button"
         onClick={onClose}
         className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-paper text-ink transition-transform hover:rotate-90"
-        aria-label="Tutup sertifikat"
+        aria-label={c.close}
       >
         <X size={20} />
       </button>
@@ -48,7 +50,8 @@ function Lightbox({ cert, onClose }) {
 export function Certificates() {
   const [open, setOpen] = useState(null);
   const close = useCallback(() => setOpen(null), []);
-  const cert = CERTIFICATES[0];
+  const c = useT().certs;
+  const cert = { ...CERTIFICATES[0], ...c[CERTIFICATES[0].id] };
 
   return (
     <section
@@ -57,7 +60,7 @@ export function Certificates() {
       className="cv scroll-mt-16 px-5 py-28 sm:px-8 sm:py-36"
     >
       <div className="mx-auto max-w-7xl">
-        <SectionHeading label="Sertifikat" title="Oleh-oleh dari magang." />
+        <SectionHeading label={c.label} title={c.title} />
 
         <div className="grid items-center gap-14 lg:grid-cols-[1.25fr_1fr]">
           <div data-reveal className="relative px-2 pt-4 sm:px-6">
@@ -69,7 +72,7 @@ export function Certificates() {
                 data-tilt-x="7"
                 data-tilt-y="9"
                 onClick={() => setOpen(cert)}
-                aria-label={`Perbesar ${cert.title} dari ${cert.issuer}`}
+                aria-label={c.zoom(cert.title, cert.issuer)}
                 className="tilt-card tape group relative block w-full -rotate-2 rounded-xl bg-paper p-2 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.85)] sm:p-3"
               >
                 <img
@@ -81,7 +84,7 @@ export function Certificates() {
                   loading="lazy"
                   decoding="async"
                   draggable={false}
-                  alt={`${cert.title} untuk Gani Gustio dari ${cert.issuer}`}
+                  alt={c.alt(cert.title, cert.issuer)}
                   className="w-full rounded-md"
                 />
                 <span className="card-glare pointer-events-none absolute inset-0 rounded-xl opacity-0 transition-opacity group-hover:opacity-100" />
@@ -97,7 +100,9 @@ export function Certificates() {
             </div>
             <div className="pointer-events-none absolute -bottom-12 left-4 flex items-start gap-1 text-lime" aria-hidden="true">
               <HandArrow dir="up" className="h-10 w-10" />
-              <Note rotate={-3} className="mt-6">klik buat lihat jelas</Note>
+              <Note rotate={-3} className="mt-6">
+                {c.note}
+              </Note>
             </div>
           </div>
 

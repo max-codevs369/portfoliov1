@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X, ArrowUpRight, Github, Lock } from "lucide-react";
 import { ProjectShot } from "./ProjectCard";
+import { useT } from "../i18n";
 
 export function ProjectModal({ project, onClose }) {
+  const m = useT().projects.modal;
   const panel = useRef(null);
   const backdrop = useRef(null);
   const closeBtn = useRef(null);
@@ -76,7 +78,7 @@ export function ProjectModal({ project, onClose }) {
             type="button"
             onClick={requestClose}
             className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-paper text-ink transition-transform hover:rotate-90"
-            aria-label="Tutup detail proyek"
+            aria-label={m.close}
           >
             <X size={20} />
           </button>
@@ -99,7 +101,7 @@ export function ProjectModal({ project, onClose }) {
           </div>
 
           <div data-modal-item style={{ "--i": 2 }}>
-            <h3 className="mb-4 text-sm font-bold text-muted">Yang bisa dilakukan</h3>
+            <h3 className="mb-4 text-sm font-bold text-muted">{m.can}</h3>
             <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
               {project.features.map((f) => (
                 <li key={f} className="flex gap-3 leading-snug text-paper">
@@ -111,7 +113,7 @@ export function ProjectModal({ project, onClose }) {
           </div>
 
           <div data-modal-item style={{ "--i": 3 }}>
-            <h3 className="mb-4 text-sm font-bold text-muted">Dibangun dengan</h3>
+            <h3 className="mb-4 text-sm font-bold text-muted">{m.built}</h3>
             <ul className="flex flex-wrap gap-2">
               {project.stack.map((t) => (
                 <li key={t} className="rounded-full bg-soot px-3.5 py-1.5 text-sm font-medium text-paper">
@@ -128,7 +130,7 @@ export function ProjectModal({ project, onClose }) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full bg-paper px-5 py-3 text-sm font-bold text-ink transition-colors hover:bg-lime"
             >
-              Coba aplikasinya <ArrowUpRight size={16} aria-hidden="true" />
+              {m.open} <ArrowUpRight size={16} aria-hidden="true" />
             </a>
             {project.repo ? (
               <a
@@ -137,14 +139,14 @@ export function ProjectModal({ project, onClose }) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-3 text-sm font-bold text-paper transition-colors hover:border-paper"
               >
-                <Github size={16} aria-hidden="true" /> Lihat kodenya
+                <Github size={16} aria-hidden="true" /> {m.code}
               </a>
             ) : (
               <span className="inline-flex items-center gap-2 px-2 text-sm text-muted">
-                <Lock size={14} aria-hidden="true" /> Kode sumbernya privat
+                <Lock size={14} aria-hidden="true" /> {m.privateCode}
               </span>
             )}
-            {project.membersOnly && <p className="w-full text-sm text-muted">Khusus anggota kelas, masuknya lewat website Mibers Duo Anam.</p>}
+            {project.membersOnly && <p className="w-full text-sm text-muted">{m.members}</p>}
           </div>
         </div>
       </div>

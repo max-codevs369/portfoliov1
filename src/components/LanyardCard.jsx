@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useT } from "../i18n";
 
 const GRAVITY = 2600;
 const ROPE_K = 140;
@@ -14,6 +15,7 @@ function makeRope(px, py, length) {
 }
 
 export function LanyardCard({ className = "" }) {
+  const t = useT().card;
   const stage = useRef(null);
   const pivot = useRef(null);
   const card = useRef(null);
@@ -178,7 +180,7 @@ export function LanyardCard({ className = "" }) {
           aria-pressed={flipped}
           className="sr-only focus:not-sr-only focus:absolute focus:-left-16 focus:top-2 focus:z-40 focus:whitespace-nowrap focus:rounded-full focus:bg-lime focus:px-3 focus:py-1.5 focus:text-xs focus:font-bold focus:text-ink"
         >
-          Balik kartu ID
+          {t.flip}
         </button>
         <span ref={restRope} className="strap-rest pointer-events-none absolute -left-1.5 top-0 h-[var(--L)] w-3 rounded-full" aria-hidden="true" />
         <svg ref={rope} style={{ display: "none" }} className="pointer-events-none absolute left-0 top-0 overflow-visible" width="1" height="1" aria-hidden="true">
@@ -207,13 +209,13 @@ export function LanyardCard({ className = "" }) {
                   sizes="(min-width: 1024px) 250px, 210px"
                   width="320"
                   height="426"
-                  alt="Foto Gani Gustio"
+                  alt={t.photo}
                   fetchPriority="high"
                   decoding="async"
                   draggable={false}
                   className="pointer-events-none h-full w-full object-cover"
                 />
-                <span className="absolute bottom-3 right-3 rotate-[-8deg] rounded-full bg-lime px-2.5 py-1 font-hand text-base leading-none text-ink">hai!</span>
+                <span className="absolute bottom-3 right-3 rotate-[-8deg] rounded-full bg-lime px-2.5 py-1 font-hand text-base leading-none text-ink">{t.sticker}</span>
               </div>
               <div className="mt-3 flex items-end justify-between gap-2 px-1">
                 <div>
@@ -227,8 +229,8 @@ export function LanyardCard({ className = "" }) {
             <div className="card-face card-back absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[30px] bg-ink p-6 text-paper ring-1 ring-line">
               <div>
                 <div className="mx-auto mb-6 h-2.5 w-14 rounded-full bg-line" />
-                <p className="font-hand text-[1.7rem] leading-tight text-lime">Kalau nemu kartu ini, ajak ngobrol ya.</p>
-                <p className="mt-4 text-sm leading-relaxed text-muted">Biasanya ngoding pakai Laravel, React, dan Go, dari database sampai tampilan.</p>
+                <p className="font-hand text-[1.7rem] leading-tight text-lime">{t.backTitle}</p>
+                <p className="mt-4 text-sm leading-relaxed text-muted">{t.backText}</p>
               </div>
               <div>
                 <div className="flex h-10 items-stretch gap-[3px]" aria-hidden="true">

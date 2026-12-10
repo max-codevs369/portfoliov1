@@ -1,12 +1,4 @@
-export const NAV_ITEMS = [
-  { id: "home", label: "Beranda" },
-  { id: "about", label: "Tentang" },
-  { id: "skills", label: "Keahlian" },
-  { id: "projects", label: "Proyek" },
-  { id: "certificates", label: "Sertifikat" },
-  { id: "game", label: "Main" },
-  { id: "contact", label: "Kontak" },
-];
+export const NAV_ITEMS = ["home", "about", "skills", "projects", "certificates", "game", "contact"];
 
 export const SOCIALS = {
   instagram: "https://instagram.com/ganzeventeen",
@@ -48,8 +40,6 @@ export const TECH_STACK = [
 export const SKILL_GROUPS = [
   {
     id: "frontend",
-    title: "Frontend",
-    note: "Tampilan yang enak dipakai, di HP atau laptop.",
     color: "#9b87ff",
     skills: [
       { name: "React.js", percent: 85 },
@@ -63,8 +53,6 @@ export const SKILL_GROUPS = [
   },
   {
     id: "backend",
-    title: "Backend",
-    note: "API, login, antrean, notifikasi, sampai fitur realtime.",
     color: "#dcf763",
     skills: [
       { name: "Laravel", percent: 95 },
@@ -76,8 +64,6 @@ export const SKILL_GROUPS = [
   },
   {
     id: "database",
-    title: "Database",
-    note: "Bikin tabel, relasi, dan query yang nggak lemot.",
     color: "#7dd3c0",
     skills: [
       { name: "MySQL", percent: 95 },
@@ -87,8 +73,6 @@ export const SKILL_GROUPS = [
   },
   {
     id: "languages",
-    title: "Bahasa Lain",
-    note: "Dipelajari waktu SMK. Dari sini semuanya mulai.",
     color: "#93c5fd",
     skills: [
       { name: "C", percent: 90 },
@@ -101,119 +85,40 @@ export const SKILL_GROUPS = [
   },
   {
     id: "tools",
-    title: "Tools & Deploy",
-    note: "Dari commit pertama sampai aplikasinya jalan di server.",
     color: "#fda4af",
     skills: [{ name: "Git", percent: 95 }],
     also: ["GitHub", "Docker", "Nginx", "Linux VPS", "Postman", "Vercel", "Netlify"],
   },
 ];
 
-export const JOURNEY = [
-  {
-    period: "2023 — 2026",
-    title: "SMK Negeri 1 Lintau Buo",
-    place: "Rekayasa Perangkat Lunak",
-    desc: "Di sini pertama kali belajar ngoding: logika, algoritma, struktur data, dan database.",
-    kind: "edu",
-  },
-  {
-    period: "Jan — Apr 2026",
-    title: "Backend Developer (Magang)",
-    place: "Appskep Indonesia",
-    desc: "Ikut membangun website CV builder bareng tim, dari merancang database sampai logika aplikasinya, lalu merilis fiturnya bersama.",
-    kind: "work",
-  },
-  {
-    period: "2026 — Sekarang",
-    title: "Politeknik Negeri Padang",
-    place: "Jurusan Teknologi Informasi · D3 Manajemen Informatika",
-    desc: "Sekarang kuliah, sambil tetap ngerjain proyek sendiri di luar jam kuliah.",
-    kind: "edu",
-  },
-];
+export const JOURNEY = ["edu", "work", "edu"];
 
-export const CERTIFICATES = [
-  {
-    id: "appskep",
-    title: "Sertifikat Pencapaian",
-    issuer: "Appskep Indonesia",
-    date: "18 April 2026",
-    image: "appskep",
-    desc: "Saya dapat ini setelah selesai magang di Appskep. Penilaiannya dari aplikasi desktop dan web yang saya bikin pakai C# dan PHP/Laravel, dan kodenya ada di GitHub saya.",
-    score: "91,3",
-    scoreLabel: "nilai rata-rata PKL",
-    tags: ["C#", "PHP", "Laravel", "Aplikasi Desktop", "Aplikasi Web"],
-  },
-];
+export const CERTIFICATES = [{ id: "appskep", issuer: "Appskep Indonesia", image: "appskep" }];
 
 export const PROJECTS = [
   {
     id: "genzchat",
     title: "GenZ Chat",
-    tagline: "Aplikasi chat dengan telepon video",
-    summary: "Chat ala WhatsApp yang bisa dipasang di HP: pesan realtime, foto, pesan suara, status 24 jam, sampai telepon video grup.",
-    overview: [
-      "GenZ Chat bisa dipasang di HP seperti aplikasi biasa. Pesannya masuk tanpa refresh, ada centang terkirim dan dibaca, status online, dan tanda sedang mengetik.",
-      "Bagian paling menantang adalah telepon video. Di jaringan seluler panggilan sering gagal tersambung, jadi saya pasang server relay sendiri sampai teleponnya stabil, termasuk untuk grup.",
-    ],
-    features: [
-      "Pesan realtime dengan centang terkirim dan dibaca",
-      "Kirim foto, file, pesan suara, dan stiker",
-      "Balas, teruskan, edit, sematkan, dan reaksi emoji",
-      "Status 24 jam yang hilang sendiri",
-      "Telepon suara dan video, berdua atau grup sampai 8 orang",
-      "Notifikasi yang tetap berdering walau aplikasi ditutup",
-    ],
     stack: ["Laravel", "Livewire", "PostgreSQL", "Pusher", "WebRTC", "PWA"],
-    visibility: "Publik",
+    private: false,
     site: "https://chat.mibersduoanam.my.id",
     repo: "https://github.com/max-codevs369/genzchat",
-    note: "paling seru dibikin!",
     accent: "#60a5fa",
   },
   {
     id: "resumate",
     title: "ResuMate",
-    tagline: "Bikin CV ramah ATS dalam hitungan menit",
-    summary: "Pembuat CV dengan template per profesi, pratinjau langsung, PDF yang terbaca sistem rekrutmen, dan cek peluang lolos pakai AI.",
-    overview: [
-      "ResuMate membantu orang membuat CV yang rapi dan terbaca sistem ATS. Pilih template, isi data, dan hasilnya langsung terlihat di sebelah editor.",
-      "PDF yang dihasilkan berisi teks asli, bukan gambar, jadi tetap terbaca mesin rekrutmen. Ada juga fitur Cek Peluang Lolos yang menilai isi CV dan memberi saran, dengan ulasan lebih dalam dari AI untuk pengguna Pro.",
-    ],
-    features: [
-      "Template CV untuk berbagai profesi",
-      "Editor dengan pratinjau langsung dan simpan otomatis",
-      "Ekspor PDF teks asli yang ramah ATS",
-      "Masuk tanpa kata sandi lewat tautan email",
-      "Cek Peluang Lolos dengan saran dari AI",
-      "Pembayaran paket Pro lewat Midtrans",
-    ],
     stack: ["Laravel", "React", "TypeScript", "Inertia.js", "MySQL", "Midtrans"],
-    visibility: "Privat",
+    private: true,
     site: "https://resumate.alwaysdata.net",
     repo: null,
-    note: "ada AI-nya juga lho",
     accent: "#2dd4bf",
   },
   {
     id: "fintrack",
     title: "FinTrack",
-    tagline: "Catat uang tanpa ribet",
-    summary: "Pengelola keuangan pribadi: banyak dompet, anggaran, tagihan rutin, target tabungan, grafik, dan pengingat di HP.",
-    overview: [
-      "Pemasukan dan pengeluaran dari beberapa dompet dicatat di satu tempat, lalu dirangkum jadi grafik yang gampang dibaca.",
-      "Bisa pasang anggaran per kategori, catat tagihan rutin, dan pantau target tabungan. Kalau ada tagihan yang hampir jatuh tempo, HP langsung dapat pengingat.",
-    ],
-    features: [
-      "Banyak dompet dengan saldo masing-masing",
-      "Anggaran per kategori dan target tabungan",
-      "Tagihan rutin dengan pengingat otomatis",
-      "Grafik dan laporan keuangan",
-      "Bisa dipasang di HP dan menerima notifikasi",
-    ],
     stack: ["Go", "React", "PostgreSQL", "Tailwind CSS", "PWA"],
-    visibility: "Publik",
+    private: false,
     site: "https://fintrack-money.netlify.app",
     repo: "https://github.com/max-codevs369/Fintrack",
     accent: "#4ade80",
@@ -221,22 +126,8 @@ export const PROJECTS = [
   {
     id: "memospace",
     title: "MemoSpace",
-    tagline: "Catatan pribadi bergaya meja kertas",
-    summary: "Aplikasi catatan tanpa akun. Ada pencarian, filter tanggal, simpan otomatis, dan ekspor ke TXT, Markdown, atau PDF.",
-    overview: [
-      "MemoSpace buat yang mau mencatat cepat tanpa harus daftar akun. Cukup isi nama panggilan, lalu dapat kode pemulihan supaya catatannya bisa dibuka di perangkat lain.",
-      "Tampilannya sengaja saya buat seperti meja kerja: catatan jadi sticky note berwarna lengkap dengan selotip, editornya bergaris seperti buku tulis.",
-    ],
-    features: [
-      "Tanpa akun, cukup nama panggilan dan kode pemulihan",
-      "Simpan otomatis saat mengetik",
-      "Pencarian serta filter tanggal dan jam",
-      "Kategori dengan warna sticky note berbeda",
-      "Ekspor ke TXT, Markdown, dan PDF",
-      "Tema terang dan gelap",
-    ],
     stack: ["Python", "Flask", "PostgreSQL", "Bootstrap"],
-    visibility: "Publik",
+    private: false,
     site: "https://memospace.mibersduoanam.my.id",
     repo: "https://github.com/max-codevs369/MemoSpaceSystemV2",
     accent: "#facc15",
@@ -244,22 +135,8 @@ export const PROJECTS = [
   {
     id: "mibers",
     title: "Mibers Duo Anam",
-    tagline: "Rumah digital untuk kelas kami",
-    summary: "Website kelas untuk pengumuman, obrolan, galeri foto, jadwal piket, dan notifikasi, lengkap dengan panel pengurus.",
-    overview: [
-      "Website khusus untuk kelas kami: pengumuman, ruang obrolan, galeri foto kegiatan, jadwal piket, dan profil anggota, semuanya di satu tempat.",
-      "Pengurus kelas punya panel sendiri untuk mengelola semuanya, dan kabar penting dikirim sebagai notifikasi ke HP supaya tidak ada yang ketinggalan.",
-    ],
-    features: [
-      "Pengumuman dan kabar kelas",
-      "Ruang obrolan antar anggota",
-      "Galeri dan album foto kegiatan",
-      "Jadwal piket dan profil anggota",
-      "Notifikasi di HP dan laptop",
-      "Panel pengurus untuk mengelola konten",
-    ],
     stack: ["Next.js", "React", "Prisma", "PostgreSQL", "Tailwind CSS"],
-    visibility: "Privat",
+    private: true,
     site: "https://mibersduoanam.my.id",
     repo: null,
     accent: "#f472b6",
@@ -267,22 +144,8 @@ export const PROJECTS = [
   {
     id: "kas",
     title: "Kas MI 1B",
-    tagline: "Uang kas kelas yang transparan",
-    summary: "Pencatatan kas kelas: tagihan berkala, bayar lewat QRIS atau tunai, verifikasi bendahara, pengingat WhatsApp, dan laporan.",
-    overview: [
-      "Tagihan kas dibuat otomatis tiap periode, anggota bayar lewat QRIS atau tunai, lalu bendahara memverifikasi sebelum uangnya masuk buku kas.",
-      "Setiap koreksi tercatat, tidak ada data yang dihapus diam-diam, jadi semua orang bisa melihat riwayat kas dengan jelas. Yang lupa bayar diingatkan lewat WhatsApp.",
-    ],
-    features: [
-      "Tagihan berkala yang dibuat otomatis",
-      "Bayar lewat QRIS atau tunai, diverifikasi bendahara",
-      "Riwayat kas yang tidak bisa diubah diam-diam",
-      "Daftar tunggakan dan anggaran kelas",
-      "Pengingat WhatsApp dan notifikasi website",
-      "Laporan PDF dan Excel serta kuitansi",
-    ],
     stack: ["Laravel", "React", "Inertia.js", "PostgreSQL"],
-    visibility: "Privat",
+    private: true,
     site: "https://finance.mibersduoanam.my.id",
     repo: null,
     accent: "#c084fc",

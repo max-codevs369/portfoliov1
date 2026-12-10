@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUp, Coffee, Heart, Pause, Play, RotateCcw, Trophy, Volume2, VolumeX } from "lucide-react";
 import { SectionHeading } from "./SectionHeading";
+import { useT } from "../i18n";
 
 const BEST_KEY = "lari-deploy-best";
 const MUTE_KEY = "lari-deploy-mute";
@@ -23,6 +24,7 @@ function save(key, v) {
 }
 
 function Controls({ game }) {
+  const t = useT().game;
   const touches = useRef(new Map());
   const [lit, setLit] = useState({});
 
@@ -74,15 +76,17 @@ function Controls({ game }) {
       className="flex touch-none select-none items-center justify-between gap-3 bg-[#120e24] p-3 [-webkit-touch-callout:none]"
     >
       <div className="flex gap-3">
-        {pad("left", "Kiri", ArrowLeft, "w-16")}
-        {pad("right", "Kanan", ArrowRight, "w-16")}
+        {pad("left", t.left, ArrowLeft, "w-16")}
+        {pad("right", t.right, ArrowRight, "w-16")}
       </div>
-      {pad("jump", "Lompat", ArrowUp, "w-28")}
+      {pad("jump", t.jump, ArrowUp, "w-28")}
     </div>
   );
 }
 
 export function PlatformGame() {
+  const t = useT().game;
+  const words = useRef(t.words);
   const section = useRef(null);
   const canvas = useRef(null);
   const game = useRef(null);
@@ -102,6 +106,7 @@ export function PlatformGame() {
       const m = read(MUTE_KEY) === "1";
       setMuted(m);
       game.current = createGame(canvas.current, {
+        words: words.current,
         onHud: setHud,
         onPause: (paused) => setPhase(paused ? "paused" : "playing"),
         onEnd: (s) => {
@@ -169,41 +174,41 @@ export function PlatformGame() {
       className="cv scroll-mt-16 px-5 py-28 sm:px-8 sm:py-36"
     >
       <div className="mx-auto max-w-5xl">
-        <SectionHeading label="Main sebentar" title="Antar kodenya sampai live.">
-          Tiga stage, dari staging, produksi, sampai hotfix melawan boss Bug Produksi. Balok pink rapuh runtuh kalau diinjak. Injak bug dari atas berturut-turut buat combo, minum kopi biar ngebut dan kebal, dan tekan lompat sekali lagi di udara buat lompat ganda. Panah atau A/D buat jalan, spasi buat lompat, P buat jeda.
+        <SectionHeading label={t.label} title={t.title}>
+          {t.intro}
         </SectionHeading>
 
         <div ref={frame} data-reveal className="pixel-frame relative scroll-mb-6 bg-ink p-2 [touch-action:manipulation] sm:p-3">
-          <div className={`${px} flex items-center justify-between gap-3 bg-[#120e24] px-3 py-3 text-[10px] leading-none text-paper sm:px-5 sm:text-xs`}>
-            <span role="img" className="flex items-center gap-1" aria-label={`Nyawa ${hud.lives}`}>
+          <div className={`${px} flex items-center justify-between gap-2 bg-[#120e24] px-3 py-3 text-[10px] leading-none text-paper sm:gap-3 sm:px-5 sm:text-xs`}>
+            <span role="img" className="flex items-center gap-1" aria-label={t.lives(hud.lives)}>
               {[0, 1, 2].map((i) => (
                 <Heart key={i} size={14} aria-hidden="true" className={i < hud.lives ? "fill-[#f472b6] text-[#f472b6]" : "text-line"} />
               ))}
             </span>
             <span className="hidden text-muted md:inline">
-              STAGE <span className="text-paper">{hud.stage}/{hud.stages}</span>
+              {t.stage} <span className="text-paper">{hud.stage}/{hud.stages}</span>
             </span>
-            <span>
-              <span className="hidden sm:inline">COMMIT </span>
-              <span className="sm:hidden">C </span>
+            <span className="whitespace-nowrap">
+              <span className="hidden sm:inline">{t.commit} </span>
+              <span className="sm:hidden">{t.commit[0]} </span>
               <span className="text-lime tabular-nums">{String(hud.coins).padStart(2, "0")}</span>
               <span className="text-muted">/{hud.total || "--"}</span>
             </span>
             <span className="tabular-nums text-muted">
-              <span className="hidden sm:inline">SKOR </span>
+              <span className="hidden sm:inline">{t.score} </span>
               <span className={hud.power ? "text-lime" : "text-paper"}>{String(hud.score).padStart(5, "0")}</span>
-              {hud.power && <Coffee size={12} aria-label="Mode kopi" className="ml-1 inline text-lime" />}
+              {hud.power && <Coffee size={12} aria-label={t.coffee} className="ml-1 inline text-lime" />}
             </span>
-            <span className="flex items-center gap-3">
+            <span className="flex items-center gap-1 sm:gap-3">
               <span className="hidden tabular-nums text-muted lg:inline">
-                HI <span className="text-iris">{String(best).padStart(5, "0")}</span>
+                {t.best} <span className="text-iris">{String(best).padStart(5, "0")}</span>
               </span>
               {live && (
-                <button type="button" onClick={playing ? pause : resume} aria-label={playing ? "Jeda" : "Lanjut"} className="-m-2 flex h-9 w-9 items-center justify-center text-muted hover:text-lime">
+                <button type="button" onClick={playing ? pause : resume} aria-label={playing ? t.pause : t.resume} className="-my-2 flex h-9 w-7 items-center justify-center text-muted hover:text-lime sm:w-9">
                   {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
                 </button>
               )}
-              <button type="button" onClick={toggleMute} aria-label={muted ? "Nyalakan suara" : "Matikan suara"} aria-pressed={muted} className="-m-2 flex h-9 w-9 items-center justify-center text-muted hover:text-lime">
+              <button type="button" onClick={toggleMute} aria-label={muted ? t.unmute : t.mute} aria-pressed={muted} className="-my-2 flex h-9 w-7 items-center justify-center text-muted hover:text-lime sm:w-9">
                 {muted ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
               </button>
             </span>
@@ -214,53 +219,48 @@ export function PlatformGame() {
               ref={canvas}
               tabIndex={playing ? 0 : -1}
               className="absolute inset-0 h-full w-full outline-none [image-rendering:pixelated]"
-              aria-label="Area permainan Lari Deploy. Panah kiri dan kanan untuk jalan, spasi untuk lompat."
+              aria-label={t.canvas}
             />
 
             {!playing && (
-              <div className={`${px} absolute inset-0 z-10 flex flex-col items-center justify-center gap-6 bg-[#0d0a1a]/70 p-6 text-center`}>
+              <div className={`${px} absolute inset-0 z-10 flex flex-col items-center justify-center-safe gap-3 overflow-y-auto bg-[#0d0a1a]/70 px-4 py-4 text-center [scrollbar-width:none] sm:gap-6 sm:p-6`}>
                 {phase === "paused" ? (
                   <>
-                    <p className="pixel-shadow text-3xl text-lime sm:text-5xl">JEDA</p>
-                    <p className="max-w-xs text-[10px] leading-loose text-muted">
-                      Stage {hud.stage} · skor {hud.score}. Game otomatis jeda kalau kamu scroll pergi.
-                    </p>
+                    <p className="pixel-shadow text-2xl leading-normal text-lime sm:text-5xl">{t.paused}</p>
+                    <p className="max-w-xs text-[8px] leading-[1.9] text-muted sm:text-[10px] sm:leading-loose">{t.pausedNote(hud.stage, hud.score)}</p>
                   </>
                 ) : phase === "over" && result ? (
                   <>
-                    <p className={`text-base sm:text-xl ${result.win ? "text-lime" : "text-[#f472b6]"}`}>{result.win ? "DEPLOY SUKSES!" : "GAME OVER"}</p>
-                    <p className="pixel-shadow text-5xl text-paper sm:text-6xl">{result.score}</p>
+                    <p className={`text-sm leading-normal sm:text-xl ${result.win ? "text-lime" : "text-[#f472b6]"}`}>{result.win ? t.won : t.lost}</p>
+                    <p className="pixel-shadow text-4xl leading-normal text-paper sm:text-6xl">{result.score}</p>
                     {result.record && (
                       <p className="blink inline-flex items-center gap-2 bg-iris px-3 py-2 text-[10px] text-ink">
-                        <Trophy size={12} aria-hidden="true" /> REKOR BARU
+                        <Trophy size={12} aria-hidden="true" /> {t.record}
                       </p>
                     )}
-                    <p className="max-w-sm text-[10px] leading-loose text-muted">
-                      {result.coins}/{result.total} commit · {result.stomps} bug · combo x{result.combo} · stage {result.stage} · {result.time} detik
-                    </p>
+                    <p className="max-w-sm text-[8px] leading-[1.9] text-muted sm:text-[10px] sm:leading-loose">{t.stats(result)}</p>
                   </>
                 ) : (
                   <>
-                    <p className="pixel-shadow text-3xl leading-tight text-lime sm:text-5xl">
-                      LARI
-                      <br />
-                      <span className="text-iris">DEPLOY</span>
-                    </p>
-                    <p className="max-w-xs text-[10px] leading-loose text-muted">Tiga nyawa, tiga stage, satu boss. Pegas ungu buat lompat tinggi, kopi buat ngebut, bendera kecil buat titik simpan.</p>
+                    <h3 className="pixel-shadow text-2xl leading-[1.25] text-lime sm:text-5xl sm:leading-tight">
+                      <span className="block">{t.name[0]}</span>
+                      <span className="block text-iris">{t.name[1]}</span>
+                    </h3>
+                    <p className="max-w-xs text-[8px] leading-[1.9] text-muted sm:text-[10px] sm:leading-loose">{t.tagline}</p>
                   </>
                 )}
                 <button
                   type="button"
                   onClick={phase === "paused" ? resume : start}
                   disabled={phase === "loading"}
-                  className="pixel-btn inline-flex items-center gap-3 border-2 border-ink bg-lime px-6 py-4 text-xs text-ink hover:bg-paper active:translate-y-1 disabled:cursor-wait"
+                  className="pixel-btn inline-flex shrink-0 items-center gap-3 border-2 border-ink bg-lime px-5 py-3 text-[11px] text-ink sm:px-6 sm:py-4 sm:text-xs hover:bg-paper active:translate-y-1 disabled:cursor-wait"
                 >
                   {phase === "over" ? <RotateCcw size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-                  {phase === "paused" ? "LANJUT" : phase === "over" ? "MAIN LAGI" : phase === "loading" ? "MEMUAT..." : <span className="blink">TEKAN MULAI</span>}
+                  {phase === "paused" ? t.cont : phase === "over" ? t.again : phase === "loading" ? t.loading : <span className="blink">{t.start}</span>}
                 </button>
                 {phase === "paused" && (
                   <button type="button" onClick={start} className="text-[10px] text-muted underline decoration-line underline-offset-4 hover:text-paper">
-                    ULANG DARI AWAL
+                    {t.restart}
                   </button>
                 )}
               </div>

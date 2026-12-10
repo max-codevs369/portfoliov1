@@ -1,7 +1,9 @@
 import { ArrowUpRight, Lock } from "lucide-react";
 import { HandArrow } from "./Note";
+import { useT } from "../i18n";
 
 export function ProjectShot({ project, sizes, className = "", parallax = false, eager = false }) {
+  const t = useT();
   return (
     <img
       src={`/projects/${project.id}-480.webp`}
@@ -9,7 +11,7 @@ export function ProjectShot({ project, sizes, className = "", parallax = false, 
       sizes={sizes}
       width="960"
       height="600"
-      alt={`Tampilan ${project.title}`}
+      alt={t.projects.shot(project.title)}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
       draggable={false}
@@ -19,6 +21,7 @@ export function ProjectShot({ project, sizes, className = "", parallax = false, 
 }
 
 export function ProjectCard({ project, index, total, onOpen }) {
+  const t = useT();
   return (
     <div className="[perspective:1400px]">
       <article
@@ -46,11 +49,11 @@ export function ProjectCard({ project, index, total, onOpen }) {
                 <span className="text-muted/80"> / {String(total).padStart(2, "0")}</span>
               </span>
               <span className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-0.5 text-xs text-muted">
-                {project.visibility === "Privat" && <Lock size={11} aria-hidden="true" />}
-                {project.visibility}
+                {project.private && <Lock size={11} aria-hidden="true" />}
+                {project.private ? t.projects.private : t.projects.public}
               </span>
               <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-lime">
-                <span className="h-1.5 w-1.5 rounded-full bg-lime" /> Online
+                <span className="h-1.5 w-1.5 rounded-full bg-lime" /> {t.projects.online}
               </span>
             </div>
 
@@ -91,7 +94,7 @@ export function ProjectCard({ project, index, total, onOpen }) {
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-paper text-ink transition-transform duration-500 group-hover:rotate-45 group-hover:bg-[color:var(--accent)]">
                 <ArrowUpRight size={18} />
               </span>
-              Lihat detail
+              {t.projects.detail}
             </span>
           </div>
 

@@ -1,26 +1,29 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { SectionHeading } from "./SectionHeading";
+import { useT } from "../i18n";
 
 const GlobalChat = lazy(() => import("./GlobalChat").then((m) => ({ default: m.GlobalChat })));
 
 function Placeholder({ onLoad }) {
+  const t = useT().chat;
   return (
     <div className="flex h-[32.5rem] flex-col sm:h-[34.5rem] items-center justify-center gap-4 rounded-[26px] border border-line bg-coal p-6 text-center">
       <MessageCircle size={28} className="text-iris" aria-hidden="true" />
-      <p className="max-w-xs text-sm text-muted">Chatnya baru dimuat pas kamu sampai sini, biar halamannya nggak berat.</p>
+      <p className="max-w-xs text-sm text-muted">{t.lazy}</p>
       <button
         type="button"
         onClick={onLoad}
         className="rounded-full border border-line px-5 py-2.5 text-sm font-bold text-paper transition-colors hover:border-paper"
       >
-        Buka chat sekarang
+        {t.openNow}
       </button>
     </div>
   );
 }
 
 export function ChatSection() {
+  const t = useT().chat;
   const [load, setLoad] = useState(false);
   const ref = useRef(null);
 
@@ -57,15 +60,15 @@ export function ChatSection() {
       <div className="relative mx-auto max-w-3xl">
         <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
           <span data-speed="1.1" className="absolute -right-2 top-40 rotate-6 rounded-[18px] rounded-br-md bg-iris px-4 py-2 text-sm font-bold text-ink shadow-[0_20px_40px_-20px_rgba(155,135,255,0.8)] sm:-right-24">
-            halo!
+            {t.bubbles[0]}
           </span>
           <span data-speed="-0.8" className="absolute -left-3 bottom-24 -rotate-6 rounded-[18px] rounded-bl-md bg-soot px-4 py-2 text-sm font-semibold text-paper ring-1 ring-line sm:-left-28">
-            webnya keren
+            {t.bubbles[1]}
           </span>
           <span data-speed="1.6" className="absolute right-10 bottom-0 h-16 w-16 rounded-full bg-lime/10 blur-xl" />
         </div>
-        <SectionHeading label="Ruang ngobrol" title="Mampir, terus sapa.">
-          Siapa pun yang mampir boleh nulis di sini. Pesannya nggak hilang, jadi yang datang belakangan bisa ikut baca.
+        <SectionHeading label={t.label} title={t.title}>
+          {t.intro}
         </SectionHeading>
         <div className="chat-stage">
           <div data-reveal data-tilt-in className="chat-3d">
