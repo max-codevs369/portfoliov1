@@ -89,7 +89,7 @@ export function PlatformGame() {
   const loading = useRef(null);
   const frame = useRef(null);
   const [phase, setPhase] = useState("idle");
-  const [hud, setHud] = useState({ coins: 0, total: 0, lives: 3, time: 0, score: 0, stage: 1, stages: 2, power: false });
+  const [hud, setHud] = useState({ coins: 0, total: 0, lives: 3, time: 0, score: 0, stage: 1, stages: 3, power: false });
   const [result, setResult] = useState(null);
   const [best, setBest] = useState(0);
   const [muted, setMuted] = useState(false);
@@ -170,7 +170,7 @@ export function PlatformGame() {
     >
       <div className="mx-auto max-w-5xl">
         <SectionHeading label="Main sebentar" title="Antar kodenya sampai live.">
-          Dua stage, dari staging sampai produksi. Injak bug dari atas berturut-turut buat combo, minum kopi biar ngebut dan kebal, dan tekan lompat sekali lagi di udara buat lompat ganda. Panah atau A/D buat jalan, spasi buat lompat, P buat jeda.
+          Tiga stage, dari staging, produksi, sampai hotfix melawan boss Bug Produksi. Balok pink rapuh runtuh kalau diinjak. Injak bug dari atas berturut-turut buat combo, minum kopi biar ngebut dan kebal, dan tekan lompat sekali lagi di udara buat lompat ganda. Panah atau A/D buat jalan, spasi buat lompat, P buat jeda.
         </SectionHeading>
 
         <div ref={frame} data-reveal className="pixel-frame relative scroll-mb-6 bg-ink p-2 [touch-action:manipulation] sm:p-3">
@@ -246,7 +246,7 @@ export function PlatformGame() {
                       <br />
                       <span className="text-iris">DEPLOY</span>
                     </p>
-                    <p className="max-w-xs text-[10px] leading-loose text-muted">Tiga nyawa, dua stage. Pegas ungu buat lompat tinggi, kopi buat ngebut, bendera kecil buat titik simpan.</p>
+                    <p className="max-w-xs text-[10px] leading-loose text-muted">Tiga nyawa, tiga stage, satu boss. Pegas ungu buat lompat tinggi, kopi buat ngebut, bendera kecil buat titik simpan.</p>
                   </>
                 )}
                 <button

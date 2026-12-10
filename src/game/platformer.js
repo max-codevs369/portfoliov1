@@ -256,6 +256,19 @@ function buildArt() {
     px(0, 6, PAL.k, 16, 1);
     for (let i = 2; i < 16; i += 6) px(i, 2, PAL.k, 2, 1);
   });
+  art.crumble = makeTile(16, 7, (px) => {
+    px(0, 0, PAL.r, 16, 1);
+    px(0, 1, PAL.p, 16, 3);
+    px(0, 4, "#b8457f", 16, 2);
+    px(0, 6, PAL.k, 16, 1);
+    px(4, 1, PAL.k, 1, 2);
+    px(5, 3, PAL.k, 1, 2);
+    px(11, 1, PAL.k, 1, 3);
+    px(10, 4, PAL.k, 1, 1);
+    px(15, 1, "#b8457f", 1, 5);
+  });
+  art.bugW = makeSprite(SPR.bug1, false, PAL.w);
+  art.bugWL = makeSprite(SPR.bug1, true, PAL.w);
   art.spike = makeTile(16, 16, (px) => {
     for (let s = 0; s < 3; s++) {
       const ox = s * 5 + 1;
@@ -272,7 +285,7 @@ function buildArt() {
 
 function makeLevel(W, name, design) {
   const g = Array.from({ length: ROWS }, () => new Uint8Array(W));
-  const lv = { W, name, g, coins: [], bugs: [], springs: [], checks: [], movers: [], items: [], goal: null, start: { x: 2 * T, y: 10 * T - PH } };
+  const lv = { W, name, g, coins: [], bugs: [], springs: [], checks: [], movers: [], items: [], goal: null, boss: null, start: { x: 2 * T, y: 10 * T - PH } };
   const fill = (x0, x1, y0, y1, v) => {
     for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) g[y][x] = v;
   };
@@ -294,6 +307,11 @@ function makeLevel(W, name, design) {
       m.x = m.bx + Math.sin(ph) * ax;
       m.y = m.by + Math.sin(ph) * ay;
       lv.movers.push(m);
+    },
+    crumble: (x, row, w = 1) => lv.movers.push({ bx: x * T, by: row * T, x: x * T, y: row * T, w: w * T, h: 14, dx: 0, dy: 0, cr: { t: 0, vy: 0 } }),
+    boss: (x0, x1) => {
+      const gy = (ROWS - 2) * T - 40;
+      lv.boss = { minX: x0 * T, maxX: (x1 + 1) * T, x: (x1 - 2) * T, y: gy, gy, w: 56, h: 40, hp: 3, vx: -80, vy: 0, inv: 0, hop: 1.2, awake: false, dead: 0, gone: false };
     },
     goal: (x) => (lv.goal = { x: x * T, y: 10 * T }),
   });
@@ -425,6 +443,60 @@ const STAGES = [
         L.plat(139, 143, 3);
         L.coin(139, 143, 2);
         L.goal(145);
+      }),
+  },
+  {
+    name: "HOTFIX",
+    tempo: 0.095,
+    key: 5,
+    build: () =>
+      makeLevel(116, "HOTFIX", (L) => {
+        L.ground(0, 12);
+        L.coin(4, 7, 9);
+        L.bug(9, 10);
+
+        L.crumble(14, 8);
+        L.crumble(17, 7);
+        L.crumble(20, 8);
+        L.coin(14, 20, 6);
+
+        L.ground(23, 38);
+        L.fly(27, 7);
+        L.spring(30, 10);
+        L.plat(32, 36, 3);
+        L.coin(32, 36, 2);
+        L.bug(35, 10);
+        L.check(37, 10);
+
+        L.mover(41, 8, 2, 0, 44, 1.7);
+        L.crumble(45, 6, 2);
+        L.mover(49, 7, 2, 44, 0, 1.6);
+        L.coin(41, 52, 4);
+
+        L.ground(54, 74);
+        L.coffee(56, 6);
+        L.bug(58, 10);
+        L.fly(61, 7);
+        L.bug(64, 10);
+        L.spikes(66, 68, 9);
+        L.plat(65, 69, 7);
+        L.coin(65, 69, 6);
+        L.ground(71, 72, 4);
+        L.ground(73, 74, 5);
+        L.check(70, 10);
+
+        L.crumble(76, 6);
+        L.crumble(79, 7);
+        L.mover(82, 6, 2, 0, 36, 2);
+        L.crumble(86, 7);
+        L.coin(76, 87, 4);
+
+        L.ground(89, 115);
+        L.ground(89, 90, 3);
+        L.check(92, 10);
+        L.boss(94, 109);
+        L.coin(97, 106, 5);
+        L.goal(111);
       }),
   },
 ];
@@ -566,6 +638,9 @@ const SFX = {
   check: [[0, 523], [0.08, 659], [0.16, 784]],
   power: [[0, 523], [0.06, 784], [0.12, 1047], [0.18, 1568]],
   win: [[0, 523], [0.1, 659], [0.2, 784], [0.3, 1047]],
+  crack: [[0, 180], [0.04, 120], [0.08, 90]],
+  boss: [[0, 196], [0.12, 165], [0.24, 147], [0.36, 110]],
+  hit: [[0, 660], [0.04, 330], [0.08, 880], [0.12, 220]],
 };
 
 function beep(kind) {
@@ -588,9 +663,11 @@ function beep(kind) {
   }
 }
 
+let coarse = null;
 const buzz = (ms) => {
   try {
-    if (matchMedia("(pointer: coarse)").matches) navigator.vibrate?.(ms);
+    coarse ??= matchMedia("(pointer: coarse)").matches;
+    if (coarse) navigator.vibrate?.(ms);
   } catch {
     return;
   }
@@ -740,7 +817,7 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
     stopMusic();
     if (win) {
       sfx("win");
-      score += lives * 150 + Math.max(0, 240 - Math.floor(time)) * 5;
+      score += lives * 150 + Math.max(0, 360 - Math.floor(time)) * 5;
     }
     endTimer = setTimeout(() => {
       state = "over";
@@ -848,6 +925,26 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
     return prevBottom;
   };
 
+  const solidAt = (x, y) => {
+    const x1 = Math.floor((x + PW - 0.01) / T);
+    const y1 = Math.floor((y + PH - 0.01) / T);
+    for (let cx = Math.floor(x / T); cx <= x1; cx++) for (let cy = Math.floor(y / T); cy <= y1; cy++) if (tileAt(cx, cy) === 1) return true;
+    return false;
+  };
+
+  const unstick = () => {
+    if (!solidAt(p.x, p.y)) return;
+    for (let r = 2; r <= T * 2; r += 2)
+      for (const [ox, oy] of [[0, -r], [-r, 0], [r, 0], [0, r]])
+        if (!solidAt(p.x + ox, p.y + oy)) {
+          p.x += ox;
+          p.y += oy;
+          if (oy) p.vy = 0;
+          p.mover = null;
+          return;
+        }
+  };
+
   const overlap = (a, bx, by, bw, bh) => a.x < bx + bw && a.x + PW > bx && a.y < by + bh && a.y + PH > by;
 
   const stomp = (b, bounce) => {
@@ -868,6 +965,88 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
     buzz(25);
     burst(b.x + b.w / 2, b.y + b.h / 2, PAL.p, 10, 180);
     pop(b.x + b.w / 2, b.y - 6, p.combo > 1 ? `+${gain} X${p.combo}` : `+${gain}`, p.combo > 1 ? PAL.l : PAL.r);
+  };
+
+  const hitBoss = (bo) => {
+    bo.hp -= 1;
+    bo.inv = 0.9;
+    p.vy = keys.jump ? -760 : -620;
+    p.cut = false;
+    p.air = true;
+    freeze = 0.09;
+    shake = 0.3;
+    flash = 0.06;
+    score += 300;
+    stomps += 1;
+    sfx("hit");
+    buzz(60);
+    burst(bo.x + bo.w / 2, bo.y + 8, PAL.p, 18, 240);
+    if (bo.hp > 0) {
+      pop(bo.x + bo.w / 2, bo.y - 12, "+300", PAL.l);
+      bo.vx = (p.x < bo.x ? 1 : -1) * Math.abs(bo.vx);
+      lv.bugs.push({ x: bo.x + bo.w / 2 - 13, y: bo.gy + bo.h - 20, w: 26, h: 20, vx: p.x < bo.x ? 70 : -70, dead: 0 });
+      return;
+    }
+    bo.dead = 0.001;
+    score += 1000;
+    freeze = 0.3;
+    shake = 0.7;
+    flash = 0.16;
+    burst(bo.x + bo.w / 2, bo.y + 20, PAL.l, 40, 320);
+    burst(bo.x + bo.w / 2, bo.y + 20, PAL.p, 30, 260);
+    pop(bo.x + bo.w / 2, bo.y - 16, "BUG BERES +1000", PAL.l);
+    banner = { text: "FIXED!", sub: "GERBANG LIVE TERBUKA", age: 0 };
+    sfx("win");
+    buzz(120);
+  };
+
+  const updateBoss = (dt) => {
+    const bo = lv.boss;
+    if (bo.dead) {
+      bo.dead += dt;
+      if (bo.dead > 1.2) bo.gone = true;
+      return;
+    }
+    if (!bo.awake) {
+      if (state !== "playing" || p.x < bo.minX + T) return;
+      bo.awake = true;
+      banner = { text: "BOSS", sub: "BUG PRODUKSI", age: 0 };
+      shake = 0.35;
+      sfx("boss");
+      buzz(80);
+    }
+    bo.inv = Math.max(0, bo.inv - dt);
+    const fury = 4 - bo.hp;
+    bo.hop -= dt;
+    if (!bo.vy && bo.y >= bo.gy && bo.hop <= 0) {
+      bo.vy = -440 - fury * 70;
+      bo.vx = (p.x + PW / 2 < bo.x + bo.w / 2 ? -1 : 1) * (80 + fury * 45);
+      bo.hop = 1.9 - fury * 0.35;
+    }
+    if (bo.vy || bo.y < bo.gy) {
+      bo.vy += 2000 * dt;
+      bo.y += bo.vy * dt;
+      if (bo.y >= bo.gy) {
+        if (bo.vy > 300) {
+          shake = Math.max(shake, 0.18);
+          burst(bo.x + bo.w / 2, bo.gy + bo.h, PAL.g, 10, 150);
+          buzz(30);
+        }
+        bo.y = bo.gy;
+        bo.vy = 0;
+      }
+    }
+    bo.x += bo.vx * dt * (bo.vy ? 1.4 : 0.6);
+    if (bo.x < bo.minX) {
+      bo.x = bo.minX;
+      bo.vx = Math.abs(bo.vx);
+    } else if (bo.x + bo.w > bo.maxX) {
+      bo.x = bo.maxX - bo.w;
+      bo.vx = -Math.abs(bo.vx);
+    }
+    if (state !== "playing" || bo.inv > 0 || !overlap(p, bo.x + 4, bo.y + 6, bo.w - 8, bo.h - 6)) return;
+    if (p.power > 0 || (p.vy > 0 && p.y + PH - p.vy * dt <= bo.y + 20)) hitBoss(bo);
+    else hurt();
   };
 
   const updatePlayer = (dt) => {
@@ -915,7 +1094,7 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
 
     if (p.mover) {
       moveX(p.mover.dx);
-      p.y += p.mover.dy;
+      moveY(p.mover.dy);
     }
     moveX(p.vx * dt);
     const prevBottom = moveY(p.vy * dt);
@@ -923,14 +1102,20 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
     if (p.vy >= 0) {
       for (const m of lv.movers) {
         if (p.x + PW <= m.x + 2 || p.x >= m.x + m.w - 2) continue;
+        if (m.cr && m.cr.t > 0.45) continue;
         if (prevBottom <= m.y + 2 + Math.abs(m.dy) && p.y + PH >= m.y) {
           p.y = m.y - PH;
           land();
           p.mover = m;
+          if (m.cr && !m.cr.t) {
+            m.cr.t = 0.001;
+            sfx("crack");
+          }
           break;
         }
       }
     }
+    unstick();
     if (p.ground) {
       p.air = true;
       p.combo = 0;
@@ -1014,6 +1199,10 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
       hurt();
     }
 
+    if (lv.boss && !lv.boss.dead && p.x + PW > lv.goal.x - 6) {
+      p.x = lv.goal.x - 6 - PW;
+      p.vx = 0;
+    }
     if (state === "playing" && p.x + PW > lv.goal.x) reachGoal();
   };
 
@@ -1029,6 +1218,24 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
     }
 
     for (const m of lv.movers) {
+      if (m.cr) {
+        const c = m.cr;
+        m.dx = m.dy = 0;
+        if (!c.t) continue;
+        c.t += dt;
+        if (c.t > 3.4) {
+          c.t = c.vy = 0;
+          m.y = m.by;
+          continue;
+        }
+        if (c.t > 0.45) {
+          if (!c.vy) burst(m.x + m.w / 2, m.y + 7, PAL.p, 6, 90);
+          c.vy = Math.min(900, c.vy + 1600 * dt);
+          m.dy = c.vy * dt;
+          m.y += m.dy;
+        }
+        continue;
+      }
       const k = Math.sin(clock * m.sp + m.ph);
       const nx = m.bx + k * m.ax;
       const ny = m.by + k * m.ay;
@@ -1067,6 +1274,8 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
         else hurt();
       }
     }
+
+    if (lv.boss && !lv.boss.gone) updateBoss(dt);
 
     for (const pt of parts) {
       pt.age += dt;
@@ -1166,8 +1375,9 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
     const img = art[`${k}${glow && Math.floor(clock * 12) % 3 === 0 ? "G" : ""}${p.face < 0 ? "L" : ""}`];
     const w = Math.max(8, Math.round(12 * p.sx));
     const h = Math.max(10, Math.round(16 * p.sy));
-    const cx = Math.round((p.x + PW / 2) / 2) - cam;
-    const by = Math.round((p.y + PH) / 2);
+    const m = p.ground && p.mover;
+    const cx = (m ? Math.round(m.x / 2) + Math.round((p.x - m.x + PW / 2) / 2) : Math.round((p.x + PW / 2) / 2)) - cam;
+    const by = m ? Math.round(m.y / 2) : Math.round((p.y + PH) / 2);
     rect(cx - 5, by, 10, 1, "rgba(0,0,0,0.35)");
     drawHero(img, cx, by, w, h);
   };
@@ -1189,6 +1399,13 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
       const w = m.w / 2;
       if (!vis(x, w)) continue;
       const y = Math.round(m.y / 2);
+      if (m.cr) {
+        if (m.y > ROWS * T) continue;
+        const wob = m.cr.t > 0 && m.cr.t < 0.45 ? (Math.floor(t * 40) % 2 ? 1 : -1) : 0;
+        if (!m.cr.t && m.cr.vy === 0 && Math.floor(t * 3) % 4 === 0) rect(x + 2, y - 1, w - 4, 1, PAL.r);
+        for (let i = 0; i < w; i += 16) ctx.drawImage(art.crumble, x + i + wob, y);
+        continue;
+      }
       for (let i = 0; i < w; i += 16) ctx.drawImage(art.mover, x + i, y);
       if (Math.floor(t * 4) % 2) {
         rect(x + 1, y + 7, 2, 1, PAL.i);
@@ -1218,16 +1435,20 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
     }
 
     const gx = Math.round(lv.goal.x / 2) - cam;
+    const locked = lv.boss && !lv.boss.dead;
     if (vis(gx, 40)) {
       const gy = Math.round(lv.goal.y / 2);
+      if (locked) {
+        for (let i = 0; i < 9; i++) rect(gx - 4, gy - 4 - i * 9, 2, 6, Math.floor(t * 4 + i) % 2 ? PAL.p : PAL.G);
+      }
       rect(gx, gy - 76, 2, 76, PAL.w);
       rect(gx - 1, gy - 79, 4, 4, PAL.l);
       rect(gx - 3, gy - 2, 8, 2, PAL.g);
       for (let i = 0; i < 30; i++) {
         const wv = Math.round(Math.sin(t * 5 - i * 0.3) * 1.5);
-        rect(gx + 2 + i, gy - 74 + wv, 1, 15, i % 6 === 5 ? PAL.L : PAL.l);
+        rect(gx + 2 + i, gy - 74 + wv, 1, 15, locked ? (i % 6 === 5 ? PAL.k : PAL.G) : i % 6 === 5 ? PAL.L : PAL.l);
       }
-      text("LIVE", gx + 17, gy - 69 + Math.round(Math.sin(t * 5 - 4.5) * 1.5), PAL.k);
+      text(locked ? "LOCK" : "LIVE", gx + 17, gy - 69 + Math.round(Math.sin(t * 5 - 4.5) * 1.5), locked ? PAL.g : PAL.k);
     }
 
     for (const it of lv.items) {
@@ -1272,6 +1493,31 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
       ctx.drawImage(img, x, y);
     }
 
+    const bo = lv.boss;
+    if (bo && !bo.gone) {
+      const x = Math.round(bo.x / 2) - cam;
+      const y = Math.round(bo.y / 2);
+      if (vis(x, 28)) {
+        const L = bo.vx > 0 ? "L" : "";
+        if (bo.dead) {
+          ctx.globalAlpha = Math.floor(bo.dead * 20) % 2 ? 0.35 : 1;
+          ctx.drawImage(art[`bugW${L}`], x, y + 10, 28, 10);
+          ctx.globalAlpha = 1;
+        } else {
+          const white = bo.inv > 0 && Math.floor(bo.inv * 20) % 2;
+          const img = art[white ? `bugW${L}` : `${Math.floor(t * (bo.awake ? 10 : 3)) % 2 ? "bug1" : "bug2"}${L}`];
+          const sq = bo.vy ? 1 : 0;
+          rect(x + 4, y + 20, 20, 1, "rgba(0,0,0,0.35)");
+          ctx.drawImage(img, x - sq, y - sq * 2, 28 + sq * 2, 20 + sq * 2);
+          rect(x + 8, y - 3, 12, 2, PAL.l);
+          rect(x + 8, y - 6, 2, 3, PAL.l);
+          rect(x + 13, y - 7, 2, 4, PAL.l);
+          rect(x + 18, y - 6, 2, 3, PAL.l);
+          rect(x + 13, y - 7, 2, 1, PAL.w);
+        }
+      }
+    }
+
     drawPlayer(cam);
 
     for (const pt of parts) {
@@ -1288,6 +1534,12 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
       const w = Math.round((p.power / 7) * 40);
       rect(VW / 2 - 21, 5, 42, 4, PAL.k);
       rect(VW / 2 - 20, 6, w, 2, Math.floor(t * 10) % 2 ? PAL.l : PAL.w);
+    }
+    if (bo && bo.awake && !bo.dead) {
+      const bx = Math.round(VW / 2) - 31;
+      shadowText("BUG PRODUKSI", VW / 2, VH - 20, PAL.p);
+      rect(bx, VH - 12, 62, 5, PAL.k);
+      for (let i = 0; i < 3; i++) rect(bx + 1 + i * 20, VH - 11, 19, 3, i < bo.hp ? (bo.inv > 0 && Math.floor(t * 20) % 2 ? PAL.w : PAL.p) : PAL.G);
     }
     if (banner && (state !== "playing" || banner.age < 2.2)) {
       const a = banner.age;
@@ -1313,9 +1565,11 @@ export function createGame(canvas, { onHud, onEnd, onPause = () => {} }) {
   const frame = (now) => {
     raf = requestAnimationFrame(frame);
     const elapsed = now - last;
-    if (elapsed < 15) return;
+    if (elapsed < 10) return;
     last = now;
-    update(Math.min(1 / 30, elapsed / 1000));
+    const dt = Math.min(0.05, elapsed / 1000);
+    const n = Math.ceil(dt * 120 - 0.01);
+    for (let i = 0; i < n; i++) update(dt / n);
     draw();
     if (state === "over" && !parts.length) {
       cancelAnimationFrame(raf);
