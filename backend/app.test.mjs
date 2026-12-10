@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createApp, DeliveryError, viaResend } from "./app.js";
+import { dayKey, fingerprint, memoryStore, upstashStore } from "./visits.js";
 
 async function withServer(send, fn, opts = {}) {
   const queued = [];
@@ -156,4 +157,77 @@ test("resend rejecting the key is reported as an inbox problem", async () => {
   } finally {
     globalThis.fetch = real;
   }
+});
+
+const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36";
+const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+const visit = (base, ua = CHROME, ip = "203.0.113.7", headers = {}) =>
+  fetch(`${base}/api/visit`, { method: "POST", headers: { "User-Agent": ua, "X-Forwarded-For": ip, ...headers } }).then(async (r) => ({ status: r.status, ...(await r.json()) }));
+
+test("a visitor is counted once per 24 hours, not per refresh", async () => {
+  let clock = Date.parse("2026-12-10T05:00:00Z");
+  const now = () => clock;
+  await withServer(async () => {}, async (base) => {
+    const first = await visit(base);
+    assert.deepEqual([first.status, first.total, first.today, first.counted], [200, 1, 1, true]);
+    for (let i = 0; i < 3; i++) assert.equal((await visit(base)).total, 1);
+    assert.equal((await visit(base, IPHONE)).total, 2);
+    assert.equal((await visit(base, CHROME, "198.51.100.4")).total, 3);
+    clock += 23 * 3600e3;
+    assert.equal((await visit(base)).counted, false);
+    clock += 2 * 3600e3;
+    const back = await visit(base);
+    assert.deepEqual([back.total, back.today, back.counted], [4, 1, true]);
+  }, { visits: memoryStore({ now }), now });
+});
+
+test("bots and link previews are not counted", async () => {
+  await withServer(async () => {}, async (base) => {
+    for (const ua of ["Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Mobile Safari/537.36 Chrome-Lighthouse", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "WhatsApp/2.23.20.0", "curl/8.4.0", ""]) {
+      const r = await visit(base, ua);
+      assert.equal(r.status, 200);
+      assert.equal(r.counted, false, ua);
+    }
+    assert.equal((await visit(base, CHROME, "203.0.113.7", { "Sec-Purpose": "prefetch" })).counted, false);
+    assert.equal((await visit(base)).total, 1);
+  }, { visits: memoryStore() });
+});
+
+test("visit counter refuses foreign origins and reports a missing store", async () => {
+  await withServer(async () => {}, async (base) => {
+    assert.equal((await visit(base, CHROME, "1.1.1.1", { Origin: "https://evil.example" })).status, 403);
+  }, { visits: memoryStore() });
+  await withServer(async () => {}, async (base) => {
+    const r = await visit(base);
+    assert.deepEqual([r.status, r.code], [503, "unconfigured"]);
+  }, { visits: null });
+});
+
+test("upstash store sends one atomic script and parses the counts", async () => {
+  const calls = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url, init });
+    return new Response(JSON.stringify({ result: ["42", "7", 1] }), { status: 200 });
+  };
+  try {
+    const store = upstashStore({ url: "https://kv.example", token: "t0k" });
+    const r = await store.hit({ id: "abc", day: "2026-12-10", count: true });
+    assert.deepEqual(r, { total: 42, today: 7, fresh: true });
+    const body = JSON.parse(calls[0].init.body);
+    assert.equal(calls[0].init.headers.Authorization, "Bearer t0k");
+    assert.deepEqual(body.slice(0, 1).concat(body.slice(2)), ["EVAL", "3", "visit:abc", "visits:total", "visits:day:2026-12-10", "1", "86400"]);
+    assert.equal(upstashStore({ url: "", token: "" }), null);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+test("fingerprints hide the address and change with the salt", () => {
+  const a = fingerprint("203.0.113.7", CHROME, "s1");
+  assert.equal(a, fingerprint("203.0.113.7", CHROME, "s1"));
+  assert.notEqual(a, fingerprint("203.0.113.7", CHROME, "s2"));
+  assert.ok(!a.includes("203"));
+  assert.equal(dayKey(Date.parse("2026-12-10T16:59:00Z")), "2026-12-10");
+  assert.equal(dayKey(Date.parse("2026-12-10T17:00:00Z")), "2026-12-11");
 });

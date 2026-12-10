@@ -292,7 +292,7 @@ export default {
     lazy: "Der Chat lädt erst, wenn du hier ankommst, damit die Seite schlank bleibt.",
     openNow: "Chat jetzt öffnen",
     room: "Chatraum",
-    visitors: (n) => `${n} ${n === 1 ? "Person war" : "Leute waren"} schon hier`,
+    visitors: (n) => `${n} ${n === 1 ? "Person hat" : "Leute haben"} hier geschrieben`,
     realtime: "in Echtzeit verbunden",
     askName: "Wie sollen wir dich nennen?",
     askNameHint: "Dein Name erscheint neben deinen Nachrichten.",
@@ -320,5 +320,6 @@ export default {
     sendMsg: "Nachricht senden",
     made: "Selbst gebaut mit React & Express.",
     top: "Nach oben",
+    visits: { total: "{n} Besucher", today: "{n} heute", label: "Eindeutige Besucher, jeder einmal alle 24 Stunden gezählt" },
   },
 };

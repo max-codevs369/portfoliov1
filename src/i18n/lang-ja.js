@@ -292,7 +292,7 @@ export default {
     lazy: "ページを軽くするため、チャットはここまで来たときに読み込まれます。",
     openNow: "今すぐチャットを開く",
     room: "チャットルーム",
-    visitors: (n) => `${n}人が立ち寄りました`,
+    visitors: (n) => `${n}人がここでチャットしました`,
     realtime: "リアルタイム接続中",
     askName: "なんて呼べばいい?",
     askNameHint: "メッセージの横に名前が表示されます。",
@@ -320,5 +320,6 @@ export default {
     sendMsg: "メッセージを送る",
     made: "React と Express で自作しました。",
     top: "トップに戻る",
+    visits: { total: "訪問者 {n} 人", today: "今日 {n} 人", label: "ユニーク訪問者（1人につき24時間に1回カウント）" },
   },
 };

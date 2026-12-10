@@ -5,6 +5,8 @@ import { Navbar } from "./components/Navbar";
 import { Hero } from "./components/Hero";
 import { TechMarquee } from "./components/TechMarquee";
 import { markReady } from "./lib/ready";
+import { scrollToSection } from "./lib/scrollTo";
+import { visits } from "./lib/visits";
 import { useT } from "./i18n";
 
 const ENGAGE = ["scroll", "wheel", "pointermove", "pointerdown", "touchstart", "keydown"];
@@ -105,12 +107,37 @@ export default function App() {
 
   const goTo = useCallback((id) => {
     setManualActive(id);
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-    history.replaceState(null, "", id === "home" ? location.pathname : `#${id}`);
     clearTimeout(manualTimeout.current);
-    manualTimeout.current = setTimeout(() => setManualActive(null), 900);
+    history.replaceState(null, "", id === "home" ? location.pathname : `#${id}`);
+    scrollToSection(id, {
+      onDone: () => {
+        manualTimeout.current = setTimeout(() => setManualActive(null), 150);
+      },
+    });
   }, []);
+
+  useEffect(() => {
+    const onClick = (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest?.('a[href^="#"]');
+      const id = a?.getAttribute("href").slice(1);
+      if (!id || id === "main" || (id !== "home" && !document.getElementById(id))) return;
+      e.preventDefault();
+      goTo(id);
+    };
+    document.addEventListener("click", onClick);
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (id && id !== "main" && document.getElementById(id)) scrollToSection(id, { focus: false });
+    const count = () => {
+      ENGAGE.forEach((type) => removeEventListener(type, count));
+      visits();
+    };
+    ENGAGE.forEach((type) => addEventListener(type, count, { passive: true, once: true }));
+    return () => {
+      document.removeEventListener("click", onClick);
+      ENGAGE.forEach((type) => removeEventListener(type, count));
+    };
+  }, [goTo]);
 
   const close = useCallback(() => setSelected(null), []);
 

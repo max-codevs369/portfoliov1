@@ -292,7 +292,7 @@ export default {
     lazy: "The chat only loads when you get here, to keep the page light.",
     openNow: "Open chat now",
     room: "Chat room",
-    visitors: (n) => `${n} ${n === 1 ? "person has" : "people have"} dropped by`,
+    visitors: (n) => `${n} ${n === 1 ? "person has" : "people have"} chatted here`,
     realtime: "connected in realtime",
     askName: "What should we call you?",
     askNameHint: "Your name will appear next to your messages.",
@@ -320,5 +320,6 @@ export default {
     sendMsg: "Send a message",
     made: "Built by me with React & Express.",
     top: "Back to top",
+    visits: { total: "{n} visitors", today: "{n} today", label: "Unique visitors, each counted once every 24 hours" },
   },
 };

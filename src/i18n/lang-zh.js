@@ -292,7 +292,7 @@ export default {
     lazy: "为了让页面更轻快，聊天会在你滚动到这里时才加载。",
     openNow: "现在打开聊天",
     room: "聊天室",
-    visitors: (n) => `已有 ${n} 人来过`,
+    visitors: (n) => `已有 ${n} 人在这里聊过天`,
     realtime: "实时连接中",
     askName: "怎么称呼你?",
     askNameHint: "你的名字会显示在消息旁边。",
@@ -320,5 +320,6 @@ export default {
     sendMsg: "发送消息",
     made: "用 React 和 Express 亲手打造。",
     top: "回到顶部",
+    visits: { total: "访客 {n} 人", today: "今天 {n} 人", label: "独立访客，每人每 24 小时只计一次" },
   },
 };

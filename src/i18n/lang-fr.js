@@ -292,7 +292,7 @@ export default {
     lazy: "Le chat ne se charge que quand tu arrives ici, pour garder la page légère.",
     openNow: "Ouvrir le chat",
     room: "Salon de discussion",
-    visitors: (n) => `${n} ${n === 1 ? "personne est passée" : "personnes sont passées"}`,
+    visitors: (n) => `${n} ${n === 1 ? "personne a écrit" : "personnes ont écrit"} ici`,
     realtime: "connecté en temps réel",
     askName: "Comment doit-on t'appeler ?",
     askNameHint: "Ton nom s'affichera à côté de tes messages.",
@@ -320,5 +320,6 @@ export default {
     sendMsg: "Envoyer un message",
     made: "Fait par moi avec React et Express.",
     top: "Retour en haut",
+    visits: { total: "{n} visiteurs", today: "{n} aujourd'hui", label: "Visiteurs uniques, chacun compté une fois toutes les 24 heures" },
   },
 };

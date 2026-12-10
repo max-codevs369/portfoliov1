@@ -292,7 +292,7 @@ export default {
     lazy: "Chatnya baru dimuat pas kamu sampai sini, biar halamannya nggak berat.",
     openNow: "Buka chat sekarang",
     room: "Ruang ngobrol",
-    visitors: (n) => `${n} orang udah mampir`,
+    visitors: (n) => `${n} orang udah ngobrol di sini`,
     realtime: "nyambung realtime",
     askName: "Mau dipanggil siapa?",
     askNameHint: "Namanya bakal muncul di samping pesanmu.",
@@ -320,5 +320,6 @@ export default {
     sendMsg: "Kirim pesan",
     made: "Dibuat sendiri dengan React & Express.",
     top: "Kembali ke atas",
+    visits: { total: "{n} pengunjung", today: "{n} hari ini", label: "Pengunjung unik, setiap orang dihitung sekali per 24 jam" },
   },
 };

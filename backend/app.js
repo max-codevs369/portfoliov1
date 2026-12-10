@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import express from "express";
 import { waitUntil } from "@vercel/functions";
+import { dayKey, defaultStore, fingerprint, isBot } from "./visits.js";
 
 const SITE = process.env.SITE_URL || "https://ganigustio.vercel.app";
 const INBOX = process.env.CONTACT_INBOX || "ghanigustio28@gmail.com";
@@ -127,7 +128,7 @@ const settleWithin = (promise, ms) =>
     new Promise((r) => setTimeout(() => r({ state: "pending" }), ms)),
   ]);
 
-export function createApp({ send = deliver, quickMs = QUICK_MS, background = waitUntil } = {}) {
+export function createApp({ send = deliver, quickMs = QUICK_MS, background = waitUntil, visits = defaultStore(), salt = process.env.VISIT_SALT || "gani-portfolio", now = Date.now } = {}) {
   const hits = new Map();
   const app = express();
   app.disable("x-powered-by");
@@ -156,7 +157,7 @@ export function createApp({ send = deliver, quickMs = QUICK_MS, background = wai
   app.use(express.json({ limit: "16kb" }));
 
   app.get("/api/health", (req, res) => {
-    res.json({ ok: true, service: "portfolio-api", mailer: process.env.RESEND_API_KEY ? "resend" : "formsubmit", uptime: Math.round(process.uptime()), time: new Date().toISOString() });
+    res.json({ ok: true, service: "portfolio-api", mailer: process.env.RESEND_API_KEY ? "resend" : "formsubmit", visits: visits?.name || "off", uptime: Math.round(process.uptime()), time: new Date().toISOString() });
   });
 
   app.post(
@@ -189,6 +190,20 @@ export function createApp({ send = deliver, quickMs = QUICK_MS, background = wai
       res.status(502).json({ ok: false, code: "delivery", error: "Server email lagi lambat." });
     },
   );
+
+  app.post("/api/visit", async (req, res) => {
+    if (!allowedOrigin(req.get("origin"))) return res.status(403).json({ ok: false, error: "Asal permintaan tidak dikenal." });
+    if (!visits) return res.status(503).json({ ok: false, code: "unconfigured" });
+    const ua = clean(req.get("user-agent"), 400);
+    const count = !isBot(ua) && req.get("sec-purpose") !== "prefetch";
+    try {
+      const { total, today, fresh } = await visits.hit({ id: fingerprint(req.ip || "unknown", ua, salt), day: dayKey(now()), count });
+      res.json({ ok: true, total, today, counted: fresh });
+    } catch (err) {
+      console.error(`[${req.id}] visit store failed: ${err.message}`);
+      res.status(503).json({ ok: false, code: "store" });
+    }
+  });
 
   app.use("/api", (req, res) => res.status(404).json({ ok: false, error: "Tidak ditemukan." }));
 

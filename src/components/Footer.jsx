@@ -1,6 +1,81 @@
+import { useEffect, useRef, useState } from "react";
 import { ArrowUp, ArrowUpRight, Asterisk } from "lucide-react";
 import { SOCIALS } from "../data/content";
 import { useT } from "../i18n";
+import { visits } from "../lib/visits";
+
+function useCountUp(target, run) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    if (!run || !target) return;
+    let raf = 0;
+    const began = performance.now();
+    const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : Math.min(1400, 500 + Math.log10(target + 1) * 260);
+    const tick = (now) => {
+      const p = Math.min(1, (now - began) / duration);
+      setValue(Math.round(target * (1 - (1 - p) ** 3)));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, run]);
+  return value;
+}
+
+function Num({ text, n, fmt }) {
+  const [before, after] = text.split("{n}");
+  return (
+    <>
+      {before}
+      <b className="font-bold tabular-nums text-paper">{fmt.format(n)}</b>
+      {after}
+    </>
+  );
+}
+
+function VisitCounter() {
+  const dict = useT();
+  const t = dict.footer.visits;
+  const ref = useRef(null);
+  const [data, setData] = useState(null);
+  const [seen, setSeen] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    visits().then((d) => live && (d ? setData(d) : setFailed(true)));
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setSeen(true), io.disconnect()), { rootMargin: "0px 0px -10% 0px" });
+    if (ref.current) io.observe(ref.current);
+    return () => {
+      live = false;
+      io.disconnect();
+    };
+  }, []);
+
+  const total = useCountUp(data?.total || 0, seen);
+  const today = useCountUp(data?.today || 0, seen);
+  if (failed) return null;
+  const fmt = new Intl.NumberFormat(dict.locale);
+
+  return (
+    <p
+      ref={ref}
+      title={t.label}
+      className={`inline-flex h-8 items-center gap-2.5 rounded-full border border-line px-3.5 text-xs text-muted transition-opacity duration-500 sm:text-[13px] ${data ? "opacity-100" : "opacity-0"}`}
+    >
+      <span className="relative flex h-2 w-2" aria-hidden="true">
+        <span className="pulse-ring absolute inset-0 rounded-full bg-lime" />
+        <span className="relative h-2 w-2 rounded-full bg-lime" />
+      </span>
+      <span className="sr-only">{t.label}: </span>
+      <span aria-live="off">
+        <Num text={t.total} n={total} fmt={fmt} />
+        <span className="mx-2 text-line" aria-hidden="true">/</span>
+        <Num text={t.today} n={today} fmt={fmt} />
+      </span>
+    </p>
+  );
+}
 
 export function BigText({ children, dir = -1, star = false, id }) {
   return (
@@ -70,9 +145,12 @@ export function Footer() {
         </div>
 
         <div className="mt-6 flex flex-col-reverse items-center gap-4 border-t border-line pt-6 text-center sm:flex-row sm:justify-between sm:text-left">
-          <p className="text-xs leading-relaxed text-muted sm:text-sm">
-            © 2026 Gani Gustio. {t.made}
-          </p>
+          <div className="flex flex-col items-center gap-3 sm:items-start">
+            <VisitCounter />
+            <p className="text-xs leading-relaxed text-muted sm:text-sm">
+              © 2026 Gani Gustio. {t.made}
+            </p>
+          </div>
           <a
             href="#home"
             className="group inline-flex items-center gap-3 rounded-full border border-line py-1.5 pl-4 pr-1.5 text-sm font-semibold text-paper transition-colors hover:border-paper"

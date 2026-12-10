@@ -86,6 +86,10 @@
 .cv {
   overflow: hidden;
 }
+.cv.cv-on,
+.cv-lite.cv-on {
+  content-visibility: visible;
+}
 
 @media (min-width: 768px) {
   .cv, .cv-lite { contain-intrinsic-size: auto var(--cv-md); }
