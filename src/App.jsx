@@ -29,8 +29,13 @@ const near = (id) =>
 const pick = (load, name, id) => lazy(() => near(id).then(load).then((m) => ({ default: m[name] })));
 const loadFooter = () => import("./components/Footer");
 let modalChunk;
-const loadModal = () => (modalChunk ??= import("./components/ProjectModal"));
-const ProjectModal = lazy(() => loadModal().then((m) => ({ default: m.ProjectModal })));
+let ReadyModal = null;
+const loadModal = () =>
+  (modalChunk ??= import("./components/ProjectModal").then((m) => {
+    ReadyModal = m.ProjectModal;
+    return m;
+  }));
+const LazyModal = lazy(() => loadModal().then((m) => ({ default: m.ProjectModal })));
 const About = pick(() => import("./components/About"), "About", "about");
 const Skills = pick(() => import("./components/Skills"), "Skills", "skills");
 const Projects = pick(() => Promise.all([import("./components/Projects"), loadModal()]).then(([m]) => m), "Projects", "projects");
@@ -103,7 +108,7 @@ export default function App() {
   const [selected, setSelected] = useState(null);
   const [modal, setModal] = useState(false);
   const open = useCallback((project) => {
-    setModal(true);
+    setModal((kind) => kind || (ReadyModal ? "ready" : "lazy"));
     setSelected(project);
   }, []);
 
@@ -185,11 +190,14 @@ export default function App() {
       <div className="grain pointer-events-none fixed inset-0 z-[55]" aria-hidden="true" />
       <Navbar active={active} onNavigate={goTo} />
       <Sections onNavigate={goTo} onOpen={open} />
-      {modal && (
-        <Suspense fallback={null}>
-          <ProjectModal project={selected} onClose={close} />
-        </Suspense>
-      )}
+      {modal &&
+        (modal === "ready" ? (
+          <ReadyModal project={selected} onClose={close} />
+        ) : (
+          <Suspense fallback={null}>
+            <LazyModal project={selected} onClose={close} />
+          </Suspense>
+        ))}
     </>
   );
 }
