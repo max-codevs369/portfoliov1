@@ -28,10 +28,12 @@ const near = (id) =>
 
 const pick = (load, name, id) => lazy(() => near(id).then(load).then((m) => ({ default: m[name] })));
 const loadFooter = () => import("./components/Footer");
-const ProjectModal = lazy(() => import("./components/ProjectModal").then((m) => ({ default: m.ProjectModal })));
+let modalChunk;
+const loadModal = () => (modalChunk ??= import("./components/ProjectModal"));
+const ProjectModal = lazy(() => loadModal().then((m) => ({ default: m.ProjectModal })));
 const About = pick(() => import("./components/About"), "About", "about");
 const Skills = pick(() => import("./components/Skills"), "Skills", "skills");
-const Projects = pick(() => import("./components/Projects"), "Projects", "projects");
+const Projects = pick(() => Promise.all([import("./components/Projects"), loadModal()]).then(([m]) => m), "Projects", "projects");
 const Certificates = pick(() => import("./components/Certificates"), "Certificates", "certificates");
 const PlatformGame = pick(() => import("./components/PlatformGame"), "PlatformGame", "game");
 const Contact = pick(() => import("./components/Contact"), "Contact", "contact");
