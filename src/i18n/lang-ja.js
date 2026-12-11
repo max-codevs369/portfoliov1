@@ -2,8 +2,9 @@ export default {
   code: "ja",
   locale: "ja-JP",
   meta: {
-    title: "Gani Gustio · フルスタック開発者",
-    description: "インドネシアのフルスタック開発者 Gani Gustio のポートフォリオ。公開中の6つのプロジェクト：GenZ Chat、ResuMate、FinTrack、MemoSpace、Mibers Duo Anam、Kas MI 1B。",
+    title: "Gani Gustio · フルスタック開発者 | ポートフォリオ",
+    description: "Gani Gustio はインドネシアのパダン国立ポリテクニックで学ぶフルスタック開発者。Laravel・React・Go で、データベースからサーバーまで Web アプリを作っています。",
+    page: "ポートフォリオ",
     og: "データベースからサーバーまで、自分で作って自分で運用している6つのWebアプリ。",
   },
   skip: "本文へスキップ",

@@ -2,8 +2,9 @@ export default {
   code: "id",
   locale: "id-ID",
   meta: {
-    title: "Gani Gustio · Full Stack Developer",
-    description: "Portofolio Gani Gustio, Full Stack Developer. Enam proyek yang sudah online: GenZ Chat, ResuMate, FinTrack, MemoSpace, Mibers Duo Anam, dan Kas MI 1B.",
+    title: "Gani Gustio · Full Stack Developer | Portofolio",
+    description: "Gani Gustio adalah Full Stack Developer dan mahasiswa Politeknik Negeri Padang. Membangun aplikasi web dengan Laravel, React, dan Go, dari database sampai server.",
+    page: "Portofolio",
     og: "Enam proyek web yang saya bangun dan jalankan sendiri, dari database sampai server.",
   },
   skip: "Lewati ke konten",

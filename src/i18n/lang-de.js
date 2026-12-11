@@ -2,8 +2,9 @@ export default {
   code: "de",
   locale: "de-DE",
   meta: {
-    title: "Gani Gustio · Full-Stack-Entwickler",
-    description: "Portfolio von Gani Gustio, Full-Stack-Entwickler aus Indonesien. Sechs Projekte online: GenZ Chat, ResuMate, FinTrack, MemoSpace, Mibers Duo Anam und Kas MI 1B.",
+    title: "Gani Gustio · Full-Stack-Entwickler | Portfolio",
+    description: "Gani Gustio ist Full-Stack-Entwickler und Student am Politeknik Negeri Padang (Indonesien). Er baut Web-Apps mit Laravel, React und Go – von der Datenbank bis zum Server.",
+    page: "Portfolio",
     og: "Sechs Web-Apps, die ich selbst gebaut habe und selbst betreibe, von der Datenbank bis zum Server.",
   },
   skip: "Zum Inhalt springen",

@@ -2,8 +2,9 @@ export default {
   code: "zh",
   locale: "zh-CN",
   meta: {
-    title: "Gani Gustio · 全栈开发者",
-    description: "来自印度尼西亚的全栈开发者 Gani Gustio 的作品集。六个已上线的项目：GenZ Chat、ResuMate、FinTrack、MemoSpace、Mibers Duo Anam 和 Kas MI 1B。",
+    title: "Gani Gustio · 全栈开发者 | 作品集",
+    description: "Gani Gustio 是一名全栈开发者，就读于印度尼西亚巴东国立理工学院，使用 Laravel、React 和 Go 构建从数据库到服务器的 Web 应用。",
+    page: "作品集",
     og: "六个由我亲手开发并自己运维的 Web 应用，从数据库一直到服务器。",
   },
   skip: "跳到主要内容",
