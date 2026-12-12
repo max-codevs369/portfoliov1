@@ -51,6 +51,8 @@ export function GlobalChat() {
   const [now, setNow] = useState(() => Date.now());
   const listRef = useRef(null);
   const seen = useRef(0);
+  const following = useRef(true);
+  const lastTop = useRef(0);
 
   useEffect(() => {
     const q = query(collection(db, "messages"), orderBy("createdAt", "desc"), limit(150));
@@ -77,17 +79,23 @@ export function GlobalChat() {
 
   const all = useMemo(() => [...messages, ...pending], [messages, pending]);
 
+  // Follow the conversation only when a message arrives: to the bottom if the reader was
+  // already there or just sent it. Scrolling itself never moves the list.
   useEffect(() => {
     const el = listRef.current;
     if (!el) return;
     const fresh = all.length - seen.current;
     seen.current = all.length;
+    if (fresh <= 0) return;
     const mine = all[all.length - 1]?.deviceId === deviceId;
-    const follow = atBottom || mine;
-    if (follow) el.scrollTo({ top: el.scrollHeight, behavior: fresh > 5 ? "auto" : "smooth" });
-    const raf = requestAnimationFrame(() => setUnread((u) => (follow ? 0 : u + Math.max(0, fresh))));
+    const follow = following.current || mine;
+    if (follow) {
+      following.current = true;
+      el.scrollTo({ top: el.scrollHeight, behavior: fresh > 5 ? "auto" : "smooth" });
+    }
+    const raf = requestAnimationFrame(() => setUnread((u) => (follow ? 0 : u + fresh)));
     return () => cancelAnimationFrame(raf);
-  }, [all, atBottom, deviceId]);
+  }, [all, deviceId]);
 
   const people = useMemo(() => {
     const map = new Map();
@@ -131,6 +139,9 @@ export function GlobalChat() {
   const onScroll = () => {
     const el = listRef.current;
     const bottom = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+    if (bottom) following.current = true;
+    else if (el.scrollTop < lastTop.current - 1) following.current = false;
+    lastTop.current = el.scrollTop;
     setAtBottom(bottom);
     if (bottom) setUnread(0);
   };
