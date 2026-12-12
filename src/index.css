@@ -275,8 +275,19 @@
   .blink { animation: blink 1s steps(1) infinite; }
 }
 
-.tilt-card {
+/* 3D only while a pointer is on the card: a flat card scrolls and stacks on the compositor. */
+.tilt-card.is-3d {
   transform-style: preserve-3d;
+}
+
+/* Layers that move on every scroll frame: keep them on the GPU instead of repainting. */
+.shot-parallax {
+  will-change: transform;
+}
+@media (min-width: 1024px) {
+  [data-stack] {
+    will-change: transform;
+  }
 }
 
 .tilt-card [data-z] {

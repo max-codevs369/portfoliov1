@@ -18,6 +18,11 @@ export function tiltCard(card, cleanups) {
   let rect = null;
   let drag = null;
   let moved = false;
+  let flatten = 0;
+  const go3d = () => {
+    clearTimeout(flatten);
+    card.classList.add("is-3d");
+  };
 
   const point = (e) => {
     rect ??= card.getBoundingClientRect();
@@ -28,8 +33,15 @@ export function tiltCard(card, cleanups) {
     return { nx, ny };
   };
 
+  cleanups.push(() => clearTimeout(flatten));
+
   const settle = () => {
     rect = null;
+    clearTimeout(flatten);
+    // Drop back to a flat card once the tilt and depth transitions have eased out.
+    flatten = setTimeout(() => {
+      if (!card.matches(":hover")) card.classList.remove("is-3d");
+    }, 900);
     card.classList.remove("is-pressed");
     animate(card, {
       rotateX: 0,
@@ -49,6 +61,7 @@ export function tiltCard(card, cleanups) {
     card,
     {
       pointerenter: (e) => {
+        go3d();
         rect = card.getBoundingClientRect();
         if (e.pointerType === "mouse") animate(card, { scale: 1.02, ease: soft });
       },
@@ -65,6 +78,7 @@ export function tiltCard(card, cleanups) {
         follow.rotateX((0.5 - ny) * maxX * 2);
       },
       pointerdown: (e) => {
+        go3d();
         point(e);
         moved = false;
         card.classList.add("is-pressed");
