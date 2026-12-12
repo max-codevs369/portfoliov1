@@ -24,7 +24,7 @@ function Name({ echo = false }) {
 export function Hero({ onNavigate }) {
   const t = useT();
   return (
-    <section id="home" className="relative isolate min-h-[100svh] pb-16 pt-24 sm:pt-28 lg:flex lg:items-center lg:pb-24">
+    <section id="home" className="relative isolate z-20 min-h-[100svh] pb-16 pt-24 sm:pt-28 lg:flex lg:items-center lg:pb-24">
       <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8">
         <div className="hero-fade max-w-3xl">
           <div className="hero-stage">
