@@ -35,7 +35,7 @@ export function ProjectCard({ project, index, total, onOpen }) {
         <span className="stack-dim pointer-events-none absolute inset-0 z-30 rounded-[30px] bg-ink opacity-0" aria-hidden="true" />
 
         {project.note && (
-          <span data-z="50" style={{ "--z": 50 }} className="pointer-events-none absolute -top-5 right-6 z-20 flex items-end gap-1 text-lime" aria-hidden="true">
+          <span data-note data-z="50" style={{ "--z": 50 }} className="pointer-events-none absolute -top-5 right-6 z-20 flex items-end gap-1 text-lime" aria-hidden="true">
             <HandArrow dir="left" className="h-8 w-9" />
             <span className="sticker tape relative rotate-[5deg] rounded-md bg-lime px-3 pb-1 pt-1.5 text-xl text-ink shadow-lg shadow-black/40">{project.note}</span>
           </span>

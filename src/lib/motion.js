@@ -274,6 +274,9 @@ function projects(cleanups) {
         const trigger = () => onScroll({ target: next, enter: "bottom top", leave: "top+=120 top", sync: true });
         animate(item.querySelector("[data-stack]"), { scale: [1, 0.9], y: [0, -24], ease: "linear", autoplay: trigger() });
         animate(item.querySelector(".stack-dim"), { opacity: [0, 0.65], ease: "linear", autoplay: trigger() });
+        // The note sits above the card edge, outside the dimmer: fade it before the next card slides over it.
+        const note = item.querySelector("[data-note]");
+        if (note) animate(note, { opacity: [1, 0, 0, 0], ease: "linear", autoplay: trigger() });
       });
     });
   }
