@@ -34,13 +34,14 @@ export function tiltCard(card, cleanups) {
   };
 
   cleanups.push(() => clearTimeout(flatten));
+  const scrolling = () => document.documentElement.classList.contains("is-scrolling");
 
-  const settle = () => {
+  const settle = (force = false) => {
     rect = null;
     clearTimeout(flatten);
     // Drop back to a flat card once the tilt and depth transitions have eased out.
     flatten = setTimeout(() => {
-      if (!card.matches(":hover")) card.classList.remove("is-3d");
+      if (force || !card.matches(":hover")) card.classList.remove("is-3d");
     }, 900);
     card.classList.remove("is-pressed");
     animate(card, {
@@ -57,16 +58,28 @@ export function tiltCard(card, cleanups) {
     });
   };
 
+  const rest = () => {
+    if (!drag && card.classList.contains("is-3d")) settle(true);
+  };
+  addEventListener("tilt:rest", rest);
+  cleanups.push(() => removeEventListener("tilt:rest", rest));
+
   listen(
     card,
     {
       pointerenter: (e) => {
+        if (scrolling() && e.pointerType === "mouse") return;
         go3d();
         rect = card.getBoundingClientRect();
         if (e.pointerType === "mouse") animate(card, { scale: 1.02, ease: soft });
       },
       pointermove: (e) => {
         if (e.pointerType !== "mouse" && !drag) return;
+        if (!drag && scrolling()) return;
+        if (!card.classList.contains("is-3d")) {
+          go3d();
+          if (e.pointerType === "mouse") animate(card, { scale: 1.02, ease: soft });
+        }
         const { nx, ny } = point(e);
         if (drag) {
           const dx = e.clientX - drag.x;
@@ -168,7 +181,33 @@ export function skillRow(row, cleanups) {
   listen(row, { pointerenter: run, pointerdown: run }, cleanups);
 }
 
+// While the page scrolls under a resting mouse, cards slide beneath the cursor and would tilt and
+// zoom on their own. Hover effects stay off until the scrolling stops.
+let scrollGuard = false;
+function guardHoverWhileScrolling() {
+  if (scrollGuard || !matchMedia("(hover: hover)").matches) return;
+  scrollGuard = true;
+  const html = document.documentElement;
+  let idle = 0;
+  addEventListener(
+    "scroll",
+    () => {
+      if (!idle) {
+        html.classList.add("is-scrolling");
+        dispatchEvent(new Event("tilt:rest"));
+      }
+      clearTimeout(idle);
+      idle = setTimeout(() => {
+        idle = 0;
+        html.classList.remove("is-scrolling");
+      }, 250);
+    },
+    { passive: true },
+  );
+}
+
 export function interactions(cleanups, root = document) {
+  guardHoverWhileScrolling();
   return [
     ...$("[data-tilt]", root).map((el) => () => tiltCard(el, cleanups)),
     ...$("[data-magnetic]", root).map((el) => () => magnetic(el, cleanups)),

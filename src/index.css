@@ -226,9 +226,9 @@
   scrollbar-color: var(--color-line) transparent;
 }
 
+/* A plain translucent highlight: blend modes inside a tilted 3D card render seams at the edges. */
 .card-glare {
-  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.14), transparent 65%);
-  mix-blend-mode: soft-light;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.07), transparent 65%);
 }
 
 .stack-logo {
@@ -279,10 +279,18 @@
 .tilt-card.is-3d {
   transform-style: preserve-3d;
 }
+.is-scrolling .tilt-card {
+  pointer-events: none;
+}
 
 /* Layers that move on every scroll frame: keep them on the GPU instead of repainting. */
 .shot-parallax {
   will-change: transform;
+  backface-visibility: hidden;
+}
+/* The frame matches the card, so the anti-aliased rounded edge of a tilted shot blends in instead of showing a light hairline. */
+.shot-frame {
+  isolation: isolate;
 }
 @media (min-width: 1024px) {
   [data-stack] {

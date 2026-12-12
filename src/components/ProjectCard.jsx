@@ -98,7 +98,7 @@ export function ProjectCard({ project, index, total, onOpen }) {
             </span>
           </div>
 
-          <div data-z="34" style={{ "--z": 34 }} className="shot-frame relative m-3 mt-0 overflow-hidden rounded-[22px] bg-soot lg:m-3 lg:ml-0">
+          <div data-z="34" style={{ "--z": 34 }} className="shot-frame relative m-3 mt-0 overflow-hidden rounded-[22px] bg-coal lg:m-3 lg:ml-0">
             <div className="absolute inset-x-0 top-0 z-10 flex items-center gap-1.5 bg-ink px-4 py-2.5" aria-hidden="true">
               <span className="h-2.5 w-2.5 rounded-full bg-line" />
               <span className="h-2.5 w-2.5 rounded-full bg-line" />
