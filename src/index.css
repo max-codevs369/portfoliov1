@@ -282,6 +282,10 @@
 .is-scrolling .tilt-card {
   pointer-events: none;
 }
+/* Raised layers snap flat when scrolling starts, instead of easing down while the page moves under them. */
+.is-scrolling .tilt-card [data-z] {
+  transition: none;
+}
 
 /* Layers that move on every scroll frame: keep them on the GPU instead of repainting. */
 .shot-parallax {
@@ -302,7 +306,7 @@
   transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.tilt-card:is(:hover, .is-pressed) [data-z] {
+.tilt-card:is(.is-hover, .is-pressed) [data-z] {
   transform: translateZ(calc(var(--z, 0) * 1px));
 }
 

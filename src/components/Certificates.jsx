@@ -87,7 +87,7 @@ export function Certificates() {
                   alt={c.alt(cert.title, cert.issuer)}
                   className="w-full rounded-md"
                 />
-                <span className="card-glare pointer-events-none absolute inset-0 rounded-xl opacity-0 transition-opacity group-hover:opacity-100" />
+                <span className="card-glare pointer-events-none absolute inset-0 rounded-xl opacity-0 transition-opacity group-[.is-hover]:opacity-100" />
                 <span
                   data-z="40"
                   style={{ "--z": 40 }}

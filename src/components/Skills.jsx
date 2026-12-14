@@ -16,7 +16,7 @@ function SkillCard({ group, wide }) {
         style={{ "--accent": group.color }}
       >
         <span className="absolute inset-x-0 top-0 h-1.5" style={{ background: group.color }} aria-hidden="true" />
-        <span className="card-glare pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
+        <span className="card-glare pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-[.is-hover]:opacity-100" aria-hidden="true" />
         <div data-z="24" style={{ "--z": 24 }} className="relative">
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="text-2xl font-black tracking-[-0.03em]">{g.title}</h3>

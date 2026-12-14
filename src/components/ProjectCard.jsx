@@ -106,9 +106,9 @@ export function ProjectCard({ project, index, total, onOpen }) {
               <span className="ml-2 truncate text-xs font-medium text-muted">{project.site.replace("https://", "")}</span>
             </div>
             <div className="aspect-[16/11] h-full overflow-hidden lg:aspect-auto lg:min-h-[420px]">
-              <ProjectShot project={project} parallax sizes="(min-width: 1024px) 640px, 94vw" className="transition-transform duration-700 group-hover:scale-[1.22]" />
+              <ProjectShot project={project} parallax sizes="(min-width: 1024px) 640px, 94vw" className="transition-transform duration-700 group-[.is-hover]:scale-[1.22]" />
             </div>
-            <span className="card-glare pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+            <span className="card-glare pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-[.is-hover]:opacity-100" />
             <span className="pointer-events-none absolute -inset-px z-20 rounded-[23px] shadow-[inset_0_0_0_3px_var(--color-coal)]" aria-hidden="true" />
           </div>
         </div>

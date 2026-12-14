@@ -23,6 +23,11 @@ export function tiltCard(card, cleanups) {
     clearTimeout(flatten);
     card.classList.add("is-3d");
   };
+  // The hover look (raised layers, zoomed shot, glare) follows this class, not CSS :hover. Chrome keeps
+  // :hover on whatever was under the pointer for as long as the page scrolls, and a raised, zoomed shot
+  // moving under a rounded clip shows hairlines and slivers of the image at the frame edge.
+  const hover = (on) => card.classList.toggle("is-hover", on);
+  const hovered = () => card.classList.contains("is-hover");
 
   const point = (e) => {
     rect ??= card.getBoundingClientRect();
@@ -41,7 +46,7 @@ export function tiltCard(card, cleanups) {
     clearTimeout(flatten);
     // Drop back to a flat card once the tilt and depth transitions have eased out.
     flatten = setTimeout(() => {
-      if (force || !card.matches(":hover")) card.classList.remove("is-3d");
+      if (force || !hovered()) card.classList.remove("is-3d");
     }, 900);
     card.classList.remove("is-pressed");
     animate(card, {
@@ -53,13 +58,19 @@ export function tiltCard(card, cleanups) {
       scale: 1,
       ease: bouncy,
       onComplete: () => {
-        if (!card.matches(":hover")) card.style.transform = "";
+        if (!hovered()) card.style.transform = "";
       },
     });
   };
 
+  // The page started scrolling: drop the hover look and go flat at once, so nothing 3D moves with the scroll.
   const rest = () => {
-    if (!drag && card.classList.contains("is-3d")) settle(true);
+    if (drag) return;
+    hover(false);
+    if (card.classList.contains("is-3d")) {
+      settle(true);
+      card.classList.remove("is-3d");
+    }
   };
   addEventListener("tilt:rest", rest);
   cleanups.push(() => removeEventListener("tilt:rest", rest));
@@ -71,7 +82,10 @@ export function tiltCard(card, cleanups) {
         if (scrolling() && e.pointerType === "mouse") return;
         go3d();
         rect = card.getBoundingClientRect();
-        if (e.pointerType === "mouse") animate(card, { scale: 1.02, ease: soft });
+        if (e.pointerType === "mouse") {
+          hover(true);
+          animate(card, { scale: 1.02, ease: soft });
+        }
       },
       pointermove: (e) => {
         if (e.pointerType !== "mouse" && !drag) return;
@@ -80,6 +94,7 @@ export function tiltCard(card, cleanups) {
           go3d();
           if (e.pointerType === "mouse") animate(card, { scale: 1.02, ease: soft });
         }
+        if (e.pointerType === "mouse") hover(true);
         const { nx, ny } = point(e);
         if (drag) {
           const dx = e.clientX - drag.x;
@@ -116,6 +131,7 @@ export function tiltCard(card, cleanups) {
         settle();
       },
       pointerleave: () => {
+        hover(false);
         if (!drag) settle();
       },
       lostpointercapture: () => {
