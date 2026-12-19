@@ -28,14 +28,6 @@ export default {
     projects: "Voir les projets",
     talk: "Discutons",
     cv: "Télécharger le CV",
-    hint: "tire la carte, tape deux fois pour la retourner",
-  },
-  card: {
-    flip: "Retourner la carte",
-    sticker: "salut !",
-    backTitle: "Si tu trouves cette carte, viens dire bonjour.",
-    backText: "Je code surtout avec Laravel, React et Go, de la base de données jusqu'à l'interface.",
-    photo: "Photo de Gani Gustio",
   },
   marquee: "Technologies que j'utilise",
   about: {
@@ -206,6 +198,7 @@ export default {
     },
   },
   game: {
+    hint: "défile pour sortir",
     label: "Petite pause",
     title: "Envoie le code en production.",
     intro: "Trois niveaux : staging, production, puis un hotfix contre le boss Bug de Production. Les blocs roses s'effondrent quand on marche dessus. Écrase les bugs à la suite pour faire des combos, bois du café pour aller vite et devenir invincible, et appuie encore sur saut en l'air pour un double saut. Flèches ou A/D pour bouger, espace pour sauter, P pour mettre en pause.",
@@ -319,7 +312,7 @@ export default {
     big: "CRÉONS ENSEMBLE",
     idea: "une idee ? dis-le moi",
     sendMsg: "Envoyer un message",
-    made: "Fait par moi avec React et Express.",
+    made: "Conçu et réalisé par moi.",
     top: "Retour en haut",
     visits: { today: (n) => (n === 1 ? "visiteur aujourd'hui" : "visiteurs aujourd'hui"), you: "toi compris :)", label: "Visiteurs du jour, chaque personne comptée une fois par jour" },
   },

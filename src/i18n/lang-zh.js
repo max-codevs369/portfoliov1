@@ -28,14 +28,6 @@ export default {
     projects: "查看项目",
     talk: "聊一聊",
     cv: "下载简历",
-    hint: "拖动卡片，双击可以翻面",
-  },
-  card: {
-    flip: "翻转工作证",
-    sticker: "嗨!",
-    backTitle: "捡到这张卡的话，来打个招呼吧。",
-    backText: "平时用 Laravel、React 和 Go 写代码，从数据库到界面都做。",
-    photo: "Gani Gustio 的照片",
   },
   marquee: "我使用的技术",
   about: {
@@ -206,6 +198,7 @@ export default {
     },
   },
   game: {
+    hint: "滚动即可离开",
     label: "休息一下",
     title: "把代码送上线。",
     intro: "三个关卡：预发布、生产环境，最后是对战生产 Bug 大魔王的热修复。粉色方块踩上去会塌。连续踩 Bug 可以打出连击，喝咖啡会加速并且无敌，在空中再按一次跳跃可以二段跳。方向键或 A/D 移动，空格跳跃，P 暂停。",
@@ -319,7 +312,7 @@ export default {
     big: "LET'S BUILD TOGETHER",
     idea: "有想法？告诉我吧",
     sendMsg: "发送消息",
-    made: "用 React 和 Express 亲手打造。",
+    made: "独立设计与开发。",
     top: "回到顶部",
     visits: { today: () => "位访客今天来过", you: "也包括你 :)", label: "今天的访客人数，每人每天只计一次" },
   },

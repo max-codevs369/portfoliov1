@@ -30,7 +30,7 @@ function Odometer({ value, run }) {
   );
 }
 
-function VisitCounter() {
+export function VisitCounter() {
   const t = useT().footer.visits;
   const ref = useRef(null);
   const [data, setData] = useState(null);
@@ -93,7 +93,7 @@ export function Footer() {
       </BigText>
 
       <div className="mx-auto max-w-7xl">
-        <div className="flex flex-col gap-8 border-t border-line pt-10 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-8 border-t border-line pt-10 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
             <p className="font-hand text-2xl text-lime">{t.idea}</p>
             <a
@@ -105,14 +105,14 @@ export function Footer() {
             </a>
           </div>
 
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:w-auto md:gap-3">
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:gap-3 lg:w-auto">
             {links.map(({ href, label, value }) => (
               <li key={label}>
                 <a
                   href={href}
                   target={href.startsWith("mailto:") ? undefined : "_blank"}
                   rel="noopener noreferrer"
-                  className="group flex min-h-14 flex-col justify-center rounded-2xl border border-line px-4 py-3 transition-colors hover:border-iris md:min-w-36"
+                  className="group flex min-h-14 flex-col justify-center rounded-2xl border border-line px-4 py-3 transition-colors hover:border-iris lg:min-w-36"
                 >
                   <span className="flex items-center justify-between text-sm font-bold text-paper">
                     {label}
@@ -140,7 +140,7 @@ export function Footer() {
           </div>
           <a
             href="#home"
-            className="group inline-flex items-center gap-3 rounded-full border border-line py-1.5 pl-4 pr-1.5 text-sm font-semibold text-paper transition-colors hover:border-paper"
+            className="group inline-flex shrink-0 items-center gap-3 whitespace-nowrap rounded-full border border-line py-1.5 pl-4 pr-1.5 text-sm font-semibold text-paper transition-colors hover:border-paper"
           >
             {t.top}
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-paper text-ink transition-transform group-hover:-translate-y-0.5">

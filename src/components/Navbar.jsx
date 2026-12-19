@@ -43,7 +43,7 @@ function LangMenu({ t }) {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="true"
-        aria-label={`${t.nav.language}: ${current.label}`}
+        aria-label={`${current.short} · ${t.nav.language}: ${current.label}`}
         className="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full border border-line px-2.5 text-xs font-bold lg:px-3 text-paper transition-colors hover:border-paper"
       >
         <Globe size={15} aria-hidden="true" />

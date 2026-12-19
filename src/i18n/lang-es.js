@@ -28,14 +28,6 @@ export default {
     projects: "Ver proyectos",
     talk: "Hablemos",
     cv: "Descargar CV",
-    hint: "arrastra la tarjeta, toca dos veces para girarla",
-  },
-  card: {
-    flip: "Girar la tarjeta",
-    sticker: "hola!",
-    backTitle: "Si encuentras esta tarjeta, ven a saludar.",
-    backText: "Suelo programar con Laravel, React y Go, desde la base de datos hasta la interfaz.",
-    photo: "Foto de Gani Gustio",
   },
   marquee: "Tecnologías que uso",
   about: {
@@ -206,6 +198,7 @@ export default {
     },
   },
   game: {
+    hint: "desplaza para salir",
     label: "Un descanso",
     title: "Lleva el código a producción.",
     intro: "Tres fases: staging, producción y un hotfix contra el jefe Bug de Producción. Los bloques rosas se derrumban al pisarlos. Pisa bugs seguidos para hacer combos, bebe café para correr más y ser invencible, y pulsa saltar otra vez en el aire para un doble salto. Flechas o A/D para moverte, espacio para saltar, P para pausar.",
@@ -319,7 +312,7 @@ export default {
     big: "CREEMOS ALGO JUNTOS",
     idea: "tienes una idea? cuentame",
     sendMsg: "Enviar un mensaje",
-    made: "Hecho por mí con React y Express.",
+    made: "Diseñado y construido por mí.",
     top: "Volver arriba",
     visits: { today: (n) => (n === 1 ? "visita hoy" : "visitas hoy"), you: "tu incluido :)", label: "Visitas de hoy, cada persona contada una vez al día" },
   },

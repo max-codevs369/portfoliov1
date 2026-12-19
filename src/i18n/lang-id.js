@@ -28,14 +28,6 @@ export default {
     projects: "Lihat proyek",
     talk: "Ajak ngobrol",
     cv: "Unduh CV",
-    hint: "tarik kartunya, ketuk dua kali buat balik",
-  },
-  card: {
-    flip: "Balik kartu ID",
-    sticker: "hai!",
-    backTitle: "Kalau nemu kartu ini, ajak ngobrol ya.",
-    backText: "Biasanya ngoding pakai Laravel, React, dan Go, dari database sampai tampilan.",
-    photo: "Foto Gani Gustio",
   },
   marquee: "Teknologi yang saya pakai",
   about: {
@@ -206,6 +198,7 @@ export default {
     },
   },
   game: {
+    hint: "scroll untuk keluar",
     label: "Main sebentar",
     title: "Antar kodenya sampai live.",
     intro: "Tiga stage, dari staging, produksi, sampai hotfix melawan boss Bug Produksi. Balok pink rapuh runtuh kalau diinjak. Injak bug dari atas berturut-turut buat combo, minum kopi biar ngebut dan kebal, dan tekan lompat sekali lagi di udara buat lompat ganda. Panah atau A/D buat jalan, spasi buat lompat, P buat jeda.",
@@ -319,7 +312,7 @@ export default {
     big: "AYO BIKIN BARENG",
     idea: "punya ide? kabarin aja",
     sendMsg: "Kirim pesan",
-    made: "Dibuat sendiri dengan React & Express.",
+    made: "Dirancang dan dibangun sendiri.",
     top: "Kembali ke atas",
     visits: { today: () => "orang mampir hari ini", you: "termasuk kamu :)", label: "Jumlah pengunjung hari ini, setiap orang dihitung sekali per hari" },
   },

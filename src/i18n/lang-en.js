@@ -28,14 +28,6 @@ export default {
     projects: "See projects",
     talk: "Let's talk",
     cv: "Download CV",
-    hint: "drag the card, double-tap to flip it",
-  },
-  card: {
-    flip: "Flip the ID card",
-    sticker: "hi!",
-    backTitle: "If you find this card, come say hi.",
-    backText: "Usually coding with Laravel, React, and Go, from the database to the interface.",
-    photo: "Photo of Gani Gustio",
   },
   marquee: "Technologies I use",
   about: {
@@ -206,6 +198,7 @@ export default {
     },
   },
   game: {
+    hint: "scroll to leave",
     label: "Take a break",
     title: "Ship the code to production.",
     intro: "Three stages, from staging to production to a hotfix against the Production Bug boss. Pink blocks crumble when you step on them. Stomp bugs one after another for combos, drink coffee to go fast and become invincible, and press jump again in midair to double jump. Arrows or A/D to move, space to jump, P to pause.",
@@ -319,7 +312,7 @@ export default {
     big: "LET'S BUILD TOGETHER",
     idea: "got an idea? let me know",
     sendMsg: "Send a message",
-    made: "Built by me with React & Express.",
+    made: "Designed and built by me.",
     top: "Back to top",
     visits: { today: (n) => (n === 1 ? "visitor today" : "visitors today"), you: "including you :)", label: "Visitors today, each person counted once per day" },
   },

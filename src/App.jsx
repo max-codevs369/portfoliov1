@@ -36,6 +36,9 @@ const loadModal = () =>
     return m;
   }));
 const LazyModal = lazy(() => loadModal().then((m) => ({ default: m.ProjectModal })));
+const Studio = lazy(() => import("./components/Studio").then((m) => ({ default: m.Studio })));
+// The head script marks capable desktops with html.studio before first paint; everyone else gets the page.
+const wantsStudio = () => typeof document !== "undefined" && document.documentElement.classList.contains("studio");
 const About = pick(() => import("./components/About"), "About", "about");
 const Skills = pick(() => import("./components/Skills"), "Skills", "skills");
 const Projects = pick(() => Promise.all([import("./components/Projects"), loadModal()]).then(([m]) => m), "Projects", "projects");
@@ -60,8 +63,16 @@ function Part({ sel, children }) {
   );
 }
 
-const Sections = memo(function Sections({ onNavigate, onOpen }) {
+const Sections = memo(function Sections({ onNavigate, onOpen, studio }) {
   const t = useT();
+  // In the 3D studio all content lives in the room; the page keeps only its (hidden) first screen so the
+  // markup the server sent still hydrates.
+  if (studio)
+    return (
+      <main id="main">
+        <Hero onNavigate={onNavigate} />
+      </main>
+    );
   return (
     <>
       <main id="main">
@@ -104,7 +115,10 @@ export default function App() {
   const spyActive = useScrollSpy(NAV_ITEMS);
   const [manualActive, setManualActive] = useState(null);
   const manualTimeout = useRef(null);
-  const active = manualActive ?? spyActive;
+  const [world, setWorld] = useState(null);
+  const worldRef = useRef(null);
+  const [studioActive, setStudioActive] = useState("home");
+  const active = manualActive ?? (world ? studioActive : spyActive);
   const [selected, setSelected] = useState(null);
   const [modal, setModal] = useState(false);
   const open = useCallback((project) => {
@@ -116,11 +130,17 @@ export default function App() {
     setManualActive(id);
     clearTimeout(manualTimeout.current);
     history.replaceState(null, "", id === "home" ? location.pathname : `#${id}`);
-    scrollToSection(id, {
-      onDone: () => {
-        manualTimeout.current = setTimeout(() => setManualActive(null), 150);
-      },
-    });
+    const onDone = () => {
+      manualTimeout.current = setTimeout(() => setManualActive(null), 150);
+    };
+    if (worldRef.current) worldRef.current.go(id, onDone);
+    else scrollToSection(id, { onDone });
+  }, []);
+
+  useEffect(() => {
+    const on = (e) => setStudioActive(e.detail.id);
+    addEventListener("studio:station", on);
+    return () => removeEventListener("studio:station", on);
   }, []);
 
   useEffect(() => {
@@ -128,13 +148,13 @@ export default function App() {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = e.target.closest?.('a[href^="#"]');
       const id = a?.getAttribute("href").slice(1);
-      if (!id || id === "main" || (id !== "home" && !document.getElementById(id))) return;
+      if (!id || id === "main" || (id !== "home" && !worldRef.current && !document.getElementById(id))) return;
       e.preventDefault();
       goTo(id);
     };
     document.addEventListener("click", onClick);
     const id = decodeURIComponent(location.hash.slice(1));
-    if (id && id !== "main" && document.getElementById(id)) scrollToSection(id, { focus: false });
+    if (id && id !== "main" && !wantsStudio() && document.getElementById(id)) scrollToSection(id, { focus: false });
     const count = () => {
       ENGAGE.forEach((type) => removeEventListener(type, count));
       visits();
@@ -150,8 +170,10 @@ export default function App() {
 
   useEffect(() => {
     let stop = () => {};
+    let stopWorld = () => {};
     let cancelled = false;
     let started = false;
+    let worldStarted = false;
     const io = new IntersectionObserver((entries) => {
       io.disconnect();
       if (entries.some((e) => e.isIntersecting)) go();
@@ -161,20 +183,46 @@ export default function App() {
       io.disconnect();
     };
     function go() {
-      if (started) return;
+      // The page's scroll animations have nothing to do while the studio is showing.
+      if (started || wantsStudio()) return;
       started = true;
       release();
       import("./lib/motion").then(({ initMotion }) => {
         if (!cancelled) stop = initMotion();
       });
     }
+    // The rooftop studio replaces the page on capable desktops. Only those ever download it.
+    const fallback = () => {
+      document.documentElement.classList.remove("studio", "studio-ready");
+      worldRef.current = null;
+      setWorld(null);
+      go();
+    };
+    function world() {
+      if (worldStarted || !wantsStudio()) return;
+      worldStarted = true;
+      import("./world")
+        .then(({ startWorld }) => {
+          if (cancelled) return;
+          const w = startWorld({ onFallback: fallback });
+          if (!w) return fallback();
+          stopWorld = w.stop;
+          worldRef.current = w;
+          setWorld(w);
+          const id = decodeURIComponent(location.hash.slice(1));
+          if (id && id !== "main") w.go(id, undefined, true);
+        })
+        .catch(fallback);
+    }
     ENGAGE.forEach((type) => addEventListener(type, go, { passive: true, once: true }));
     document.querySelectorAll("[data-reveal], [data-stagger]").forEach((el) => io.observe(el));
     if (scrollY > 0) go();
+    world();
     return () => {
       cancelled = true;
       release();
       stop();
+      stopWorld();
       clearTimeout(manualTimeout.current);
     };
   }, []);
@@ -189,7 +237,12 @@ export default function App() {
       </a>
       <div className="grain pointer-events-none fixed inset-0 z-[55]" aria-hidden="true" />
       <Navbar active={active} onNavigate={goTo} />
-      <Sections onNavigate={goTo} onOpen={open} />
+      <Sections onNavigate={goTo} onOpen={open} studio={!!world} />
+      {world && (
+        <Suspense fallback={null}>
+          <Studio world={world} onOpen={open} />
+        </Suspense>
+      )}
       {modal &&
         (modal === "ready" ? (
           <ReadyModal project={selected} onClose={close} />

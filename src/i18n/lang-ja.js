@@ -28,14 +28,6 @@ export default {
     projects: "プロジェクトを見る",
     talk: "話してみる",
     cv: "履歴書をダウンロード",
-    hint: "カードを引っぱってみて、ダブルタップで裏返し",
-  },
-  card: {
-    flip: "IDカードを裏返す",
-    sticker: "やあ!",
-    backTitle: "このカードを見つけたら、気軽に声をかけてね。",
-    backText: "Laravel、React、Go を使って、データベースから画面まで作っています。",
-    photo: "Gani Gustio の写真",
   },
   marquee: "使っている技術",
   about: {
@@ -206,6 +198,7 @@ export default {
     },
   },
   game: {
+    hint: "スクロールで戻る",
     label: "ひと休み",
     title: "コードを本番まで届けよう。",
     intro: "ステージは3つ。ステージング、本番、そして本番バグのボスと戦うホットフィックス。ピンクのブロックは踏むと崩れます。バグを続けて踏むとコンボ、コーヒーを飲むと速くなって無敵に、空中でもう一度ジャンプすると二段ジャンプ。矢印キーか A/D で移動、スペースでジャンプ、P で一時停止。",
@@ -319,7 +312,7 @@ export default {
     big: "LET'S BUILD TOGETHER",
     idea: "アイデアがあれば教えてね",
     sendMsg: "メッセージを送る",
-    made: "React と Express で自作しました。",
+    made: "デザインも開発も自分で。",
     top: "トップに戻る",
     visits: { today: () => "人が今日訪れました", you: "あなたも含めて :)", label: "今日の訪問者数（1人につき1日1回カウント）" },
   },

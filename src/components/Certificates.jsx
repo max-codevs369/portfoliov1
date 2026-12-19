@@ -6,7 +6,7 @@ import { SectionHeading } from "./SectionHeading";
 import { HandArrow, Note } from "./Note";
 import { useT } from "../i18n";
 
-function Lightbox({ cert, onClose }) {
+export function Lightbox({ cert, onClose }) {
   const c = useT().certs;
   const closeBtn = useRef(null);
   useEffect(() => {

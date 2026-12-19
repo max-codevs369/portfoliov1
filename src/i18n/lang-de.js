@@ -28,14 +28,6 @@ export default {
     projects: "Projekte ansehen",
     talk: "Lass uns reden",
     cv: "Lebenslauf laden",
-    hint: "zieh an der Karte, doppelt tippen zum Umdrehen",
-  },
-  card: {
-    flip: "Ausweis umdrehen",
-    sticker: "hallo!",
-    backTitle: "Wenn du diese Karte findest, sag kurz hallo.",
-    backText: "Ich programmiere meist mit Laravel, React und Go, von der Datenbank bis zur Oberfläche.",
-    photo: "Foto von Gani Gustio",
   },
   marquee: "Technologien, die ich nutze",
   about: {
@@ -206,6 +198,7 @@ export default {
     },
   },
   game: {
+    hint: "scrollen zum Verlassen",
     label: "Kurze Pause",
     title: "Bring den Code live.",
     intro: "Drei Level: Staging, Produktion und ein Hotfix gegen den Boss Produktions-Bug. Pinke Blöcke zerbröseln, wenn man darauf tritt. Spring nacheinander auf Bugs für Combos, trink Kaffee für Tempo und Unverwundbarkeit, und drück in der Luft nochmal Springen für einen Doppelsprung. Pfeile oder A/D zum Laufen, Leertaste zum Springen, P für Pause.",
@@ -319,7 +312,7 @@ export default {
     big: "LASS UNS WAS BAUEN",
     idea: "eine Idee? sag Bescheid",
     sendMsg: "Nachricht senden",
-    made: "Selbst gebaut mit React & Express.",
+    made: "Selbst entworfen und gebaut.",
     top: "Nach oben",
     visits: { today: () => "Besucher heute", you: "dich eingeschlossen :)", label: "Besucher heute, jede Person einmal pro Tag gezählt" },
   },

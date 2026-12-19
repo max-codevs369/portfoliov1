@@ -84,7 +84,11 @@ function Controls({ game }) {
   );
 }
 
-export function PlatformGame() {
+/**
+ * The game. On the normal page it is a section with a heading; `bare` gives just the cabinet screen (HUD
+ * and canvas), for the rooftop studio's arcade, which zooms in through `onStart`.
+ */
+export function PlatformGame({ bare = false, onStart }) {
   const t = useT().game;
   const words = useRef(t.words);
   const section = useRef(null);
@@ -102,6 +106,8 @@ export function PlatformGame() {
 
   const load = () => {
     loading.current ??= import("../game/platformer").then(({ createGame }) => {
+      // The game was closed before its code arrived.
+      if (!canvas.current) return null;
       setBest(Number(read(BEST_KEY)) || 0);
       const m = read(MUTE_KEY) === "1";
       setMuted(m);
@@ -147,13 +153,26 @@ export function PlatformGame() {
     if (phase === "loading") return;
     setPhase("loading");
     const g = await load();
+    if (!g) return;
     setResult(null);
     setPhase("playing");
     g.start();
+    onStart?.();
     if (matchMedia("(pointer: coarse)").matches) requestAnimationFrame(() => frame.current?.scrollIntoView({ block: "end", behavior: "smooth" }));
   };
 
-  const resume = () => game.current?.resume();
+  const resume = () => {
+    game.current?.resume();
+    onStart?.();
+  };
+
+  // The studio moved the camera away from the cabinet: stop the run so nothing happens off screen.
+  useEffect(() => {
+    if (!bare) return;
+    const away = () => game.current?.pause();
+    addEventListener("studio:unfocus", away);
+    return () => removeEventListener("studio:unfocus", away);
+  }, [bare]);
   const pause = () => game.current?.pause();
 
   const toggleMute = () => {
@@ -166,19 +185,8 @@ export function PlatformGame() {
   const playing = phase === "playing";
   const live = playing || phase === "paused";
 
-  return (
-    <section
-      ref={section}
-      id="game"
-      style={{ "--cv-sm": "1150px", "--cv-md": "1200px", "--cv-lg": "1200px" }}
-      className="cv scroll-mt-16 px-5 py-28 sm:px-8 sm:py-36"
-    >
-      <div className="mx-auto max-w-5xl">
-        <SectionHeading label={t.label} title={t.title}>
-          {t.intro}
-        </SectionHeading>
-
-        <div ref={frame} data-reveal className="pixel-frame relative scroll-mb-6 bg-ink p-2 [touch-action:manipulation] sm:p-3">
+  const screen = (
+        <div ref={frame} data-reveal={bare ? undefined : ""} className="pixel-frame relative scroll-mb-6 bg-ink p-2 [touch-action:manipulation] sm:p-3">
           <div className={`${px} flex items-center justify-between gap-2 bg-[#120e24] px-3 py-3 text-[10px] leading-none text-paper sm:gap-3 sm:px-5 sm:text-xs`}>
             <span role="img" className="flex items-center gap-1" aria-label={t.lives(hud.lives)}>
               {[0, 1, 2].map((i) => (
@@ -214,7 +222,7 @@ export function PlatformGame() {
             </span>
           </div>
 
-          <div className="crt relative h-[16rem] overflow-hidden bg-[#0d0a1a] sm:h-[30rem]">
+          <div className={`crt relative ${bare ? "h-[360px]" : "h-[16rem] sm:h-[30rem]"} overflow-hidden bg-[#0d0a1a]`}>
             <canvas
               ref={canvas}
               tabIndex={playing ? 0 : -1}
@@ -273,6 +281,23 @@ export function PlatformGame() {
             </div>
           )}
         </div>
+  );
+
+  if (bare) return <div ref={section}>{screen}</div>;
+
+  return (
+    <section
+      ref={section}
+      id="game"
+      style={{ "--cv-sm": "1150px", "--cv-md": "1200px", "--cv-lg": "1200px" }}
+      className="cv scroll-mt-16 px-5 py-28 sm:px-8 sm:py-36"
+    >
+      <div className="mx-auto max-w-5xl">
+        <SectionHeading label={t.label} title={t.title}>
+          {t.intro}
+        </SectionHeading>
+
+        {screen}
       </div>
     </section>
   );

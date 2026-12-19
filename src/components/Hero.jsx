@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
-import { LanyardCard } from "./LanyardCard";
 import { downloadCV } from "../utils/downloadCV";
+import { HeroRobot } from "./HeroRobot";
 import { useT } from "../i18n";
 
 function Name({ echo = false }) {
@@ -80,11 +80,7 @@ export function Hero({ onNavigate }) {
         </div>
       </div>
 
-      <LanyardCard className="relative mx-auto mt-12 h-[calc(var(--L)+var(--W)*1.62)] w-full [--L:70px] [--W:220px] lg:absolute lg:right-[7%] lg:top-0 lg:mt-0 lg:h-full lg:w-[300px] lg:[--L:210px] lg:[--W:250px] xl:right-[10%]" />
-
-      <p className="mt-4 text-center font-hand text-xl text-lime lg:hidden" aria-hidden="true">
-        {t.hero.hint}
-      </p>
+      <HeroRobot className="mx-auto mt-0 h-[400px] w-full max-w-[360px] sm:h-[460px] sm:max-w-[400px] lg:absolute lg:right-[5%] lg:top-1/2 lg:mt-0 lg:h-[560px] lg:w-[440px] lg:max-w-none lg:-translate-y-1/2 xl:right-[9%]" />
     </section>
   );
 }
